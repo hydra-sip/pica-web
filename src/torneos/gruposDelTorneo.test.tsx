@@ -97,6 +97,32 @@ describe('la fase de grupos (CR-02-7)', () => {
     expect(screen.getAllByRole('link')[0]).toHaveAttribute('href', '/partidos/1');
   });
 
+  it('recién sorteado, sin partidos jugados, no muestra puestos ni «empatado»', async () => {
+    const enCero = GRUPOS.grupos[0].tabla.map((f) => ({
+      ...f,
+      posicion: 1,
+      jugados: 0,
+      ganados: 0,
+      empatados: 0,
+      aFavor: 0,
+      enContra: 0,
+      diferencia: 0,
+      puntos: 0,
+      criterio: 'EMPATE' as const,
+    }));
+    conGrupos({ ...GRUPOS, grupos: [{ ...GRUPOS.grupos[0], tabla: enCero }] });
+    render(
+      <MemoryRouter>
+        <GruposDelTorneo torneoId={9} />
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByRole('heading', { name: 'Grupo A' })).toBeInTheDocument();
+    expect(screen.queryByText('empatado')).not.toBeInTheDocument();
+    expect(screen.queryByText(/· pasa/)).not.toBeInTheDocument();
+    expect(screen.getAllByText('—')).toHaveLength(4);
+  });
+
   it('sin sortear, avisa que los grupos salen de drand', async () => {
     conGrupos({ ...GRUPOS, grupos: [] });
     render(

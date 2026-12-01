@@ -104,6 +104,8 @@ const Grupo: React.FC<{
   pie?: (partido: PartidoBracket) => React.ReactNode;
 }> = ({ grupo, conEnlaces, pie }) => {
   const fechas = [...new Set(grupo.partidos.map((p) => p.ronda))].sort((a, b) => a - b);
+  // recién sorteado todos empatan en 0: sin puestos ni «pasa» hasta que haya un partido jugado
+  const sinJugar = grupo.tabla.every((f) => f.jugados === 0);
   return (
     <section className="grupos-grupo" aria-label={`Grupo ${grupo.letra}`}>
       <div className="torneos-tarjeta-titulo">
@@ -146,11 +148,14 @@ const Grupo: React.FC<{
           </thead>
           <tbody>
             {grupo.tabla.map((f) => (
-              <tr key={f.inscripcionId} className={f.clasifica ? 'grupos-clasifica' : undefined}>
-                <td>{f.posicion}</td>
+              <tr
+                key={f.inscripcionId}
+                className={f.clasifica && !sinJugar ? 'grupos-clasifica' : undefined}
+              >
+                <td>{sinJugar ? '—' : f.posicion}</td>
                 <td>
                   {f.nombre}
-                  {f.clasifica && <span className="grupos-pasa"> · pasa</span>}
+                  {f.clasifica && !sinJugar && <span className="grupos-pasa"> · pasa</span>}
                 </td>
                 <td>{f.jugados}</td>
                 <td>{f.ganados}</td>
@@ -162,7 +167,7 @@ const Grupo: React.FC<{
                 <td>
                   <strong>{f.puntos}</strong>
                 </td>
-                <td className="grupos-criterio">{CRITERIO_UI[f.criterio]}</td>
+                <td className="grupos-criterio">{sinJugar ? '—' : CRITERIO_UI[f.criterio]}</td>
               </tr>
             ))}
           </tbody>
