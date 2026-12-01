@@ -68,7 +68,11 @@ const ModalRetiroACripto: React.FC<Props> = ({
   return (
     <Modal isOpen onClose={onCerrar} title="Retirar a la wallet" closeDisabled={ocupado}>
       <div className="billetera-modal-form">
-        <ConnectButton chainStatus="icon" showBalance={false} />
+        {/* el Modal se dibuja en el body, fuera del div[data-rk] de RainbowKitProvider: sin este, el botón queda
+            sin los estilos ni el tema de RainbowKit */}
+        <div data-rk="">
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
 
         {enOtraRed && (
           <Alerta>

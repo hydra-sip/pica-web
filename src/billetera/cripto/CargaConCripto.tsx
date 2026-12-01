@@ -51,7 +51,11 @@ const ModalCargaConCripto: React.FC<Props> = ({ usuarioId, onCerrar, onAcreditad
   return (
     <Modal isOpen onClose={onCerrar} title="Cargar con cripto" closeDisabled={ocupado}>
       <div className="billetera-modal-form">
-        <ConnectButton chainStatus="icon" showBalance={false} />
+        {/* el Modal se dibuja en el body, fuera del div[data-rk] de RainbowKitProvider: sin este, el botón queda
+            sin los estilos ni el tema de RainbowKit */}
+        <div data-rk="">
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
 
         {enOtraRed && (
           <Alerta>
