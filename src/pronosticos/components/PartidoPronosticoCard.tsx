@@ -42,6 +42,17 @@ export const PartidoPronosticoCard: React.FC<PartidoPronosticoCardProps> = ({
   const tieneResultadoReal =
     partido.local?.puntaje != null && partido.visitante?.puntaje != null;
 
+  // por W.O. no hay marcador: el back puntúa contra el lado que quedó como ganador
+  const porWalkover = partido.estado === 'WALKOVER';
+  const ganadorWalkover = partido.local?.ganador
+    ? partido.local
+    : partido.visitante?.ganador
+      ? partido.visitante
+      : null;
+  const textoWalkover = ganadorWalkover
+    ? `ganó ${ganadorWalkover.nombre} por W.O.`
+    : 'el partido terminó por W.O.';
+
   return (
     <div
       className={`pronostico-card ${partido.abierto ? 'abierto' : 'cerrado'}`}
@@ -78,6 +89,10 @@ export const PartidoPronosticoCard: React.FC<PartidoPronosticoCardProps> = ({
               <span>-</span>
               <span>{partido.visitante?.puntaje}</span>
             </div>
+          ) : porWalkover ? (
+            <span className="pronostico-vs" title="Walkover: el rival no se presentó">
+              W.O.
+            </span>
           ) : (
             <span className="pronostico-vs">VS</span>
           )}
@@ -158,12 +173,17 @@ export const PartidoPronosticoCard: React.FC<PartidoPronosticoCardProps> = ({
           partido.miPronostico.puntos > 0 ? (
             <div className="pronostico-resultado-badge pronostico-resultado-acierto">
               <IconoCheck size={14} />
-              <span>Acertaste (+{partido.miPronostico.puntos} pts)</span>
+              <span>
+                Acertaste{porWalkover ? `: ${textoWalkover}` : ''} (+{partido.miPronostico.puntos}{' '}
+                pts)
+              </span>
             </div>
           ) : (
             <div className="pronostico-resultado-badge pronostico-resultado-fallo">
               <IconoCruz size={14} />
-              <span>No acertaste (0 pts)</span>
+              <span>
+                No acertaste{porWalkover ? `: ${textoWalkover}` : ''} (0 pts)
+              </span>
             </div>
           )
         ) : partido.miPronostico ? (
