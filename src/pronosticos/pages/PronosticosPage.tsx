@@ -16,6 +16,14 @@ import '../pronosticos.css';
 type TabPronosticos = 'partidos' | 'ranking' | 'mis_pronosticos';
 type FiltroEstado = 'todos' | 'abiertos' | 'cerrados';
 
+/** Por fecha programada (los que no tienen, al final), después por ronda y por posición en la ronda. */
+const enOrdenDeJuego = (a: PartidoPronostico, b: PartidoPronostico): number => {
+  const fechaA = a.fechaProgramada ? Date.parse(a.fechaProgramada) : Infinity;
+  const fechaB = b.fechaProgramada ? Date.parse(b.fechaProgramada) : Infinity;
+  if (fechaA !== fechaB) return fechaA < fechaB ? -1 : 1;
+  return a.ronda - b.ronda || a.posicion - b.posicion || a.partidoId - b.partidoId;
+};
+
 export const PronosticosPage: React.FC = () => {
   const { user } = useAuth();
 
@@ -91,16 +99,18 @@ export const PronosticosPage: React.FC = () => {
     }, 3500);
   };
 
-  // Filtrado de partidos según pestaña y chip de estado
+  // Filtrado de partidos según pestaña y chip de estado, en el orden en que se juegan
   const partidosFiltrados = useMemo(() => {
-    return partidos.filter((p) => {
-      if (tabActiva === 'mis_pronosticos') {
-        if (!p.miPronostico) return false;
-      }
-      if (filtroEstado === 'abiertos') return p.abierto;
-      if (filtroEstado === 'cerrados') return !p.abierto;
-      return true;
-    });
+    return partidos
+      .filter((p) => {
+        if (tabActiva === 'mis_pronosticos') {
+          if (!p.miPronostico) return false;
+        }
+        if (filtroEstado === 'abiertos') return p.abierto;
+        if (filtroEstado === 'cerrados') return !p.abierto;
+        return true;
+      })
+      .sort(enOrdenDeJuego);
   }, [partidos, tabActiva, filtroEstado]);
 
   const partidosAbiertosCount = useMemo(() => {
