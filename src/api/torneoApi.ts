@@ -522,6 +522,15 @@ export interface BracketTorneo {
   version: number;
 }
 
+/** Se dispara al aceptar o rechazar una designación: el menú vuelve a contar las que esperan respuesta. */
+export const EVENTO_DESIGNACIONES_ACTUALIZADAS = 'pica:designaciones-actualizadas';
+
+const avisarDesignacionesActualizadas = () => {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(EVENTO_DESIGNACIONES_ACTUALIZADAS));
+  }
+};
+
 // Las del asistente exigen TORNEO_GESTIONAR y cada organizador ve solo los suyos; las del catálogo son públicas.
 export const torneoApi = {
   opciones: async (sede?: string): Promise<OpcionesTorneo> => {
@@ -659,13 +668,19 @@ export const torneoApi = {
 
   /** Con el código de imparcialidad aceptado: sin él, el back responde 409 COMPROMISO_NO_ACEPTADO. */
   aceptarDesignacion: async (torneoId: number): Promise<MiDesignacion> => {
-    return httpClient.post<MiDesignacion>(`/designaciones/${torneoId}/aceptar`, {
+    const respondida = await httpClient.post<MiDesignacion>(`/designaciones/${torneoId}/aceptar`, {
       compromisoAceptado: true,
     });
+    avisarDesignacionesActualizadas();
+    return respondida;
   },
 
   rechazarDesignacion: async (torneoId: number, motivo: string | null): Promise<MiDesignacion> => {
-    return httpClient.post<MiDesignacion>(`/designaciones/${torneoId}/rechazar`, { motivo });
+    const respondida = await httpClient.post<MiDesignacion>(`/designaciones/${torneoId}/rechazar`, {
+      motivo,
+    });
+    avisarDesignacionesActualizadas();
+    return respondida;
   },
 
   quitarArbitro: async (id: number, usuarioId: number): Promise<void> => {
