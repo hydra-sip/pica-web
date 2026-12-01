@@ -1,9 +1,16 @@
+import { act, waitFor } from '@testing-library/react';
+import { expect } from 'vitest';
 import { http, createConfig } from 'wagmi';
+import { connect, getAccount } from 'wagmi/actions';
 import { defineChain } from 'viem';
 import { baseSepolia, sepolia as sepoliaReal } from 'wagmi/chains';
 import { mock } from 'wagmi/connectors';
 import { CUENTA_DE_PRUEBA, RPC_BASE_SEPOLIA } from '../mocks/cadenaHandlers';
-import { OPCIONES_DE_LECTURA, usarConfigWallet } from '../billetera/cripto/configWallet';
+import {
+  configWallet,
+  OPCIONES_DE_LECTURA,
+  usarConfigWallet,
+} from '../billetera/cripto/configWallet';
 
 /**
  * La wallet de las pruebas: el conector `mock` de wagmi, ya conectado con `CUENTA_DE_PRUEBA`. Lo que no resuelve
@@ -31,4 +38,22 @@ export const conectarWalletDePrueba = ({ enOtraRed = false }: { enOtraRed?: bool
       },
     })
   );
+};
+
+/** Lo que responde MetaMask cuando la cuenta conectada no está autorizada para el sitio. */
+export const CUENTA_NO_AUTORIZADA = {
+  code: 4100,
+  message: 'The requested account and/or method has not been authorized by the user.',
+};
+
+/**
+ * Después de «Volver a conectar»: espera que la wallet se desconecte y la vuelve a conectar, como haría el usuario
+ * desde el modal de RainbowKit.
+ */
+export const volverAConectar = async () => {
+  const config = configWallet();
+  await waitFor(() => expect(getAccount(config).status).toBe('disconnected'));
+  await act(async () => {
+    await connect(config, { connector: config.connectors[0] });
+  });
 };
