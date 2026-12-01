@@ -1,5 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
+import { LogoPica } from '../ui/LogoPica';
 import './Footer.css';
 
 export const Footer: React.FC = () => {
@@ -8,9 +9,7 @@ export const Footer: React.FC = () => {
       <div className="container footer-container">
         <div className="footer-info">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.35rem' }}>
-            <div className="footer-logo-badge">
-              P
-            </div>
+            <LogoPica className="footer-logo" />
             <h4 className="footer-brand">PICA</h4>
           </div>
           <p className="footer-desc">
