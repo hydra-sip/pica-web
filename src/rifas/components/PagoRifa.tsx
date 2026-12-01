@@ -22,15 +22,19 @@ interface PagoRifaProps {
   onCerrar: () => void;
 }
 
-/** Lo que falta para `hasta`, en segundos y actualizado cada segundo. */
+/**
+ * Lo que falta para `hasta`, en segundos y actualizado cada segundo. La hora se lee en cada render: el popup está
+ * montado desde que se abre la rifa, y una hora guardada al montarlo sumaba a la cuenta el rato que se pasó
+ * eligiendo números (11:27 en vez de 10:00).
+ */
 const useSegundosHasta = (hasta: string | null): number => {
-  const [ahora, setAhora] = useState(() => Date.now());
+  const [, setTic] = useState(0);
   useEffect(() => {
     if (!hasta) return undefined;
-    const intervalo = window.setInterval(() => setAhora(Date.now()), 1000);
+    const intervalo = window.setInterval(() => setTic((n) => n + 1), 1000);
     return () => window.clearInterval(intervalo);
   }, [hasta]);
-  return hasta ? Math.max(0, Math.floor((new Date(hasta).getTime() - ahora) / 1000)) : 0;
+  return hasta ? Math.max(0, Math.floor((new Date(hasta).getTime() - Date.now()) / 1000)) : 0;
 };
 
 const reloj = (segundos: number): string =>
