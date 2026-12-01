@@ -433,7 +433,7 @@ export const MiBilleteraPage: React.FC = () => {
                             {tipoLabel}
                           </span>
                         </td>
-                        <td>
+                        <td className="billetera-detalle">
                           {/* la rifa primero: si tiene torneo, el movimiento trae los dos */}
                           {mov.rifa ? (
                             <Link to={`/rifas/${mov.rifa.id}`} className="billetera-enlace">
