@@ -18,6 +18,7 @@ import { PagoRifa } from '../components/PagoRifa';
 import { ListaSellada } from '../components/ListaSellada';
 import { RecaudadoRifa } from '../components/RecaudadoRifa';
 import { ResultadoSorteo } from '../components/ResultadoSorteo';
+import { avisoDeNumerosTomados } from '../formato';
 import '../rifas.css';
 
 const estadoDeLaVenta = (
@@ -146,7 +147,7 @@ export const RifaPublicaPage: React.FC = () => {
     } catch (err) {
       if (codigoDeError(err) === 'NUMERO_NO_DISPONIBLE') {
         const tomados = numerosDelError(err);
-        quitarOcupados(tomados, `Alguien eligió antes ${tomados.join(', ')}: elegí otros.`);
+        quitarOcupados(tomados, avisoDeNumerosTomados(tomados));
       } else {
         setAviso(mensajeDeError(err, 'No se pudieron reservar los números.', MENSAJES_VENTA));
       }
