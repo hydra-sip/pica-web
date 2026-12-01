@@ -494,8 +494,9 @@ export const VerificacionRifa: React.FC<Props> = ({ datos }) => {
       {sinGanadoresRepetidos && (
         <p className="verificacion-nota" data-testid="regla-sin-repetidos">
           Nadie gana dos veces: los premios se asignan en el orden del sorteo y se saltean los
-          números de un comprador que ya ganó. El comprador de cada número es anónimo (C1, C2…) y
-          está sellado en la lista desde el cierre de la venta, antes de conocerse la semilla.
+          números de un comprador que ya ganó. En la lista sellada cada comprador figura con un
+          código anónimo (C1, C2…), fijado al cierre de la venta, antes de conocerse la semilla. Los
+          ganadores se publican con su usuario.
         </p>
       )}
 
