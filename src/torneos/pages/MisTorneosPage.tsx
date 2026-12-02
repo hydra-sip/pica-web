@@ -23,6 +23,27 @@ const PESTANAS: EstadoTorneo[] = [
 
 const PASOS = ['', 'información y formato', 'cupos', 'esquema económico'];
 
+/**
+ * Un nombre como «Llave con BYE · 5 jugadores en un cuadro de 8» corta renglón en el «·» y no en medio de una
+ * parte: cada parte va junta. El texto del nombre no cambia.
+ */
+const NombreDelTorneo: React.FC<{ nombre: string }> = ({ nombre }) => {
+  const partes = nombre.split(' · ');
+  return (
+    <span className="torneos-nombre-fila">
+      {partes.map((parte, i) => (
+        <React.Fragment key={i}>
+          {i > 0 && ' '}
+          <span className="torneos-nombre-parte">
+            {parte}
+            {i < partes.length - 1 && ' ·'}
+          </span>
+        </React.Fragment>
+      ))}
+    </span>
+  );
+};
+
 /** En la tabla el estado va corto para dejarle lugar al nombre; el completo queda en el title. */
 const ESTADO_CORTO: Record<EstadoTorneo, string> = {
   BORRADOR: 'Borrador',
@@ -259,7 +280,7 @@ export const MisTorneosPage: React.FC = () => {
                     {datos.content.map((t) => (
                       <tr key={t.id}>
                         <td className="torneos-col-nombre">
-                          <span className="torneos-nombre-fila">{t.nombre}</span>
+                          <NombreDelTorneo nombre={t.nombre} />
                           <span className="torneos-celda-secundaria">
                             {t.disciplina} · {detalle(t)}
                           </span>

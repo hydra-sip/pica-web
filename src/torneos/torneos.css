@@ -1007,6 +1007,16 @@
   min-width: 14rem;
 }
 
+/* El nombre reparte parejo sus renglones y corta en el «·» de «título · detalle» */
+.table.mis-torneos-tabla .torneos-nombre-fila {
+  display: block;
+  text-wrap: balance;
+}
+
+.torneos-nombre-parte {
+  display: inline-block;
+}
+
 .table.mis-torneos-tabla .torneos-col-ajustada {
   width: 1%;
   white-space: nowrap;
