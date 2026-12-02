@@ -225,7 +225,7 @@ export const MisTorneosPage: React.FC = () => {
               <p className="torneos-vacio">Ningún torneo coincide con el filtro.</p>
             ) : (
               datos && (
-                <Table caption="Mis torneos" aria-busy={cargando}>
+                <Table caption="Mis torneos" aria-busy={cargando} className="mis-torneos-tabla">
                   <thead>
                     <tr>
                       <th scope="col">Torneo</th>
@@ -240,7 +240,7 @@ export const MisTorneosPage: React.FC = () => {
                   <tbody>
                     {datos.content.map((t) => (
                       <tr key={t.id}>
-                        <td>
+                        <td className="torneos-col-nombre">
                           <span className="torneos-nombre-fila">{t.nombre}</span>
                           <span className="torneos-celda-secundaria">{detalle(t)}</span>
                         </td>
@@ -259,45 +259,46 @@ export const MisTorneosPage: React.FC = () => {
                             {ESTADO_TORNEO_UI[t.estado] ?? t.estado}
                           </Badge>
                         </td>
-                        <td>{t.estado === 'BORRADOR' ? 'Sin publicar' : fecha(t.fechaInicio)}</td>
-                        <td style={{ textAlign: 'right' }}>
-                          {/* Con varias rifas (CR-06), se ven todas en Mis rifas */}
-                          {rifasDeTorneo?.get(t.id)?.length === 1 && (
+                        <td className="torneos-col-fecha">
+                          {t.estado === 'BORRADOR' ? 'Sin publicar' : fecha(t.fechaInicio)}
+                        </td>
+                        <td>
+                          <div className="torneos-acciones-fila">
+                            {/* Con varias rifas (CR-06), se ven todas en Mis rifas */}
+                            {rifasDeTorneo?.get(t.id)?.length === 1 && (
+                              <Link
+                                to={`/rifas/${rifasDeTorneo.get(t.id)?.[0]}/editar`}
+                                className="btn btn-sm btn-ghost"
+                              >
+                                Ver rifa
+                              </Link>
+                            )}
+                            {(rifasDeTorneo?.get(t.id)?.length ?? 0) > 1 && (
+                              <Link to="/mis-rifas" className="btn btn-sm btn-ghost">
+                                Ver rifas
+                              </Link>
+                            )}
+                            {rifasDeTorneo && ESTADOS_TORNEO_CON_RIFA.includes(t.estado) && (
+                              <Link
+                                to={`/rifas/nueva?torneo=${t.id}`}
+                                className="btn btn-sm btn-ghost"
+                              >
+                                Crear rifa
+                              </Link>
+                            )}
+                            {(t.estado === 'INSCRIPCION_ABIERTA' ||
+                              t.estado === 'INSCRIPCION_CERRADA') && (
+                              <Link to={`/torneos/${t.id}/editar`} className="btn btn-sm btn-ghost">
+                                Editar
+                              </Link>
+                            )}
                             <Link
-                              to={`/rifas/${rifasDeTorneo.get(t.id)?.[0]}/editar`}
-                              className="btn btn-sm btn-ghost"
+                              to={rutaDeEdicion(t)}
+                              className={`btn btn-sm ${t.estado === 'BORRADOR' ? 'btn-primary' : 'btn-secondary'}`}
                             >
-                              Ver rifa
+                              {t.estado === 'BORRADOR' ? 'Continuar edición' : 'Ver torneo'}
                             </Link>
-                          )}
-                          {(rifasDeTorneo?.get(t.id)?.length ?? 0) > 1 && (
-                            <Link to="/mis-rifas" className="btn btn-sm btn-ghost">
-                              Ver rifas
-                            </Link>
-                          )}
-                          {rifasDeTorneo && ESTADOS_TORNEO_CON_RIFA.includes(t.estado) && (
-                            <Link
-                              to={`/rifas/nueva?torneo=${t.id}`}
-                              className="btn btn-sm btn-ghost"
-                            >
-                              Crear rifa
-                            </Link>
-                          )}
-                          {(t.estado === 'INSCRIPCION_ABIERTA' ||
-                            t.estado === 'INSCRIPCION_CERRADA') && (
-                            <Link
-                              to={`/torneos/${t.id}/editar`}
-                              className="btn btn-sm btn-ghost torneos-accion-editar"
-                            >
-                              Editar
-                            </Link>
-                          )}
-                          <Link
-                            to={rutaDeEdicion(t)}
-                            className={`btn btn-sm ${t.estado === 'BORRADOR' ? 'btn-primary' : 'btn-secondary'}`}
-                          >
-                            {t.estado === 'BORRADOR' ? 'Continuar edición' : 'Ver torneo'}
-                          </Link>
+                          </div>
                         </td>
                       </tr>
                     ))}

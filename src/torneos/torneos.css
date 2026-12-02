@@ -994,8 +994,28 @@
 }
 
 /* "Editar" al lado de "Ver torneo" en Mis torneos (PICA-207) */
-.torneos-accion-editar {
-  margin-right: 8px;
+/* Mis torneos (CEF-21): el nombre y la sede no se parten palabra por palabra y las acciones van en una o dos
+   filas en vez de apiladas. Con 8 px a los costados de cada celda, entra a 1366 px sin scroll */
+.table.mis-torneos-tabla th,
+.table.mis-torneos-tabla td {
+  padding-left: var(--space-2);
+  padding-right: var(--space-2);
+}
+
+.torneos-col-nombre {
+  min-width: 8.5rem;
+}
+
+.torneos-col-fecha {
+  white-space: nowrap;
+}
+
+.torneos-acciones-fila {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1) var(--space-2);
+  min-width: 10rem;
 }
 
 /* Consola del torneo (PICA-217): el estado de la inscripción y el botón del sorteo */
