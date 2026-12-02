@@ -4,7 +4,7 @@ import { encodeErrorResult, encodeFunctionData } from 'viem';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { server } from '../mocks/server';
 import { renderRuta } from '../test/renderRuta';
-import { conectarWalletDePrueba } from '../test/wallet';
+import { conectarWalletDePrueba, CUENTA_NO_AUTORIZADA, volverAConectar } from '../test/wallet';
 import {
   CONTRATO_PASARELA,
   movimientosInicialesMock,
@@ -248,6 +248,24 @@ describe('HU-609 / T609-4 (PICA-334): Cargar con cripto desde Mi billetera', () 
 
       expect(await within(dialogo).findByText(/Acreditado/)).toBeInTheDocument();
       // pagó la referencia de la primera carga: no se inició otra
+      expect(getTransaccionesEnviadas()[0].data.endsWith(PRIMERA_REFERENCIA.slice(2))).toBe(true);
+    });
+
+    it('si la wallet no autorizó la cuenta, pide volver a conectarla y después paga la misma carga', async () => {
+      setCadenaMock({ errorAlEnviar: CUENTA_NO_AUTORIZADA });
+      const { user, dialogo } = await pagarDiezMil();
+
+      expect(await within(dialogo).findByRole('alert')).toHaveTextContent(
+        'Tu wallet no autorizó esta cuenta para PICA'
+      );
+      expect(within(dialogo).queryByRole('button', { name: 'Pagar con MetaMask' })).toBeNull();
+
+      setCadenaMock({ errorAlEnviar: null });
+      await user.click(within(dialogo).getByRole('button', { name: 'Volver a conectar' }));
+      await volverAConectar();
+
+      await user.click(await within(dialogo).findByRole('button', { name: 'Pagar con MetaMask' }));
+      expect(await within(dialogo).findByText(/Acreditado/)).toBeInTheDocument();
       expect(getTransaccionesEnviadas()[0].data.endsWith(PRIMERA_REFERENCIA.slice(2))).toBe(true);
     });
   });

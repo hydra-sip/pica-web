@@ -10,6 +10,7 @@ import { validarMonto, type Hash } from './cargaCripto';
 export type TipoErrorRetiro =
   | 'firmaRechazada'
   | 'sinFondos'
+  | 'sinAutorizacion'
   | 'otraWallet'
   | 'vencido'
   | 'revertida'
