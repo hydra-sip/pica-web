@@ -1,7 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { EvidenciaDetalle, partidoApi } from '../../api/partidoApi';
 import { erroresPorCampo, mensajeDeError } from '../../shared/mensajesError';
-import { Badge, Button } from '../../shared/ui';
+import { Badge, Button, Modal } from '../../shared/ui';
 import { abreviarHash } from '../../torneos/formato';
 
 const IMAGENES = ['image/jpeg', 'image/png', 'image/webp'];
@@ -72,18 +72,31 @@ export const EvidenciasPartido: React.FC<EvidenciasPartidoProps> = ({
     }
   };
 
+  // Se muestra en la misma página: en otra pestaña pasaba desapercibida (o la bloqueaba el navegador)
+  const [viendo, setViendo] = useState<{ evidencia: EvidenciaDetalle; url: string } | null>(null);
+  const [abriendo, setAbriendo] = useState<number | null>(null);
+
   const ver = async (evidencia: EvidenciaDetalle) => {
-    // Se abre antes del await: si no, el navegador lo toma como popup y lo bloquea.
-    const ventana = window.open('', '_blank');
+    setAbriendo(evidencia.id);
+    setError(null);
     try {
-      const url = URL.createObjectURL(await partidoApi.archivoEvidencia(partidoId, evidencia.id));
-      if (ventana) ventana.location.href = url;
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      const archivo = await partidoApi.archivoEvidencia(partidoId, evidencia.id);
+      setViendo({ evidencia, url: URL.createObjectURL(archivo) });
     } catch (err) {
-      ventana?.close();
       setError(mensajeDeError(err, 'No se pudo abrir el archivo.'));
+    } finally {
+      setAbriendo(null);
     }
   };
+
+  // la URL del archivo se libera al cerrar el visor
+  const urlViendo = viendo?.url;
+  useEffect(
+    () => () => {
+      if (urlViendo) URL.revokeObjectURL(urlViendo);
+    },
+    [urlViendo]
+  );
 
   return (
     <div className="partido-evidencias">
@@ -106,7 +119,13 @@ export const EvidenciasPartido: React.FC<EvidenciasPartidoProps> = ({
                   SHA-256 <code title={e.hash}>{abreviarHash(e.hash)}</code>
                 </span>
               </span>
-              <Button type="button" variant="ghost" size="sm" onClick={() => void ver(e)}>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                loading={abriendo === e.id}
+                onClick={() => void ver(e)}
+              >
                 Ver
               </Button>
             </li>
@@ -118,6 +137,44 @@ export const EvidenciasPartido: React.FC<EvidenciasPartidoProps> = ({
           {error}
         </p>
       )}
+      <Modal
+        isOpen={viendo !== null}
+        size="lg"
+        title={
+          viendo
+            ? `${viendo.evidencia.tipoContenido.startsWith('video/') ? 'Video' : 'Foto'} de ${viendo.evidencia.equipo ?? 'una parte'}`
+            : ''
+        }
+        onClose={() => setViendo(null)}
+        footer={
+          viendo && (
+            <a
+              href={viendo.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn btn-secondary"
+            >
+              Abrir en otra pestaña
+            </a>
+          )
+        }
+      >
+        {viendo &&
+          (viendo.evidencia.tipoContenido.startsWith('video/') ? (
+            <video className="partido-evidencia-visor" src={viendo.url} controls />
+          ) : (
+            <img
+              className="partido-evidencia-visor"
+              src={viendo.url}
+              alt={`Evidencia de ${viendo.evidencia.equipo ?? 'una parte'}`}
+            />
+          ))}
+        {viendo && (
+          <p className="partido-hash partido-evidencia-hash">
+            SHA-256 <code>{viendo.evidencia.hash}</code>
+          </p>
+        )}
+      </Modal>
       {puedeSubir && (
         <div>
           <Button
