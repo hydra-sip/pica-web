@@ -107,6 +107,8 @@ describe('la verificación de los grupos en el portal (CR-02-9)', () => {
 
     expect(screen.getByText(/todavía no se sortearon/)).toBeInTheDocument();
     expect(screen.getByText(real.compromisoHash!)).toBeInTheDocument();
+    // la ronda es la de la fecha de cierre anunciada, pública de antemano (PICA-489)
+    expect(screen.getByText(/ronda 4242 de drand, la de la fecha de cierre/)).toBeInTheDocument();
   });
 });
 

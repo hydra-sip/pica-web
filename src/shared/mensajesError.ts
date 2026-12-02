@@ -100,7 +100,7 @@ const POR_CODIGO: Record<string, string> = {
     'Hace falta al menos un árbitro que haya aceptado la designación: cada partido necesita uno.',
   BRACKET_CON_RESULTADOS: 'Ya hay resultados cargados: el bracket no se puede volver a sortear.',
   SEMILLA_NO_DISPONIBLE:
-    'La ronda de drand del sorteo todavía no salió: probá de nuevo en unos segundos.',
+    'La ronda de drand del sorteo todavía no salió: los grupos se sortean desde la fecha de cierre de la inscripción.',
   GRUPOS_YA_SORTEADOS:
     'Los grupos ya se sortearon: salen de drand, así que no se vuelven a sortear.',
   PARTIDO_NO_ENCONTRADO: 'El partido no existe.',
@@ -250,6 +250,14 @@ export const mensajeDeError = (
   // HU-603: el 409 trae cuánto falta
   if (problema?.codigo === 'SALDO_INSUFICIENTE' && problema.faltante && !propios[problema.codigo]) {
     return `Tu saldo no alcanza: te faltan ${pesos(problema.faltante)}. No se cobró nada: cargá saldo y volvé a intentar.`;
+  }
+  // PICA-489: la ronda de los grupos es la de la fecha de cierre anunciada; el 409 trae cuándo sale
+  if (
+    problema?.codigo === 'SEMILLA_NO_DISPONIBLE' &&
+    problema.disponibleEn &&
+    !propios[problema.codigo]
+  ) {
+    return `Los grupos se sortean desde el ${fechaHora(problema.disponibleEn)}: es cuando sale la ronda de drand, la de la fecha de cierre de la inscripción.`;
   }
   // HU-306: la ventana de pronóstico cerró
   if (
