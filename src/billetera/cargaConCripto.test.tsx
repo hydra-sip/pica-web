@@ -372,6 +372,13 @@ describe('HU-609 / T609-4 (PICA-334): Cargar con cripto desde Mi billetera', () 
     });
   });
 
+  it('el botón de la wallet queda dentro del contenedor de RainbowKit, con sus estilos', async () => {
+    const { dialogo } = await abrirCargaConCripto();
+
+    const cuenta = await within(dialogo).findByRole('button', { name: /0x/i });
+    expect(cuenta.closest('[data-rk]')).not.toBeNull();
+  });
+
   it('no deja seguir con un monto que el back rechazaría', async () => {
     const { user, dialogo } = await abrirCargaConCripto();
 

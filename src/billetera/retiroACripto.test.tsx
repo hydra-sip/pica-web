@@ -132,6 +132,13 @@ describe('HU-610 / T610-3 (PICA-456): Retirar a la wallet desde Mi billetera', (
     expect(cuerpo).toEqual({ monto: 10000, destino: CUENTA_DE_PRUEBA });
   });
 
+  it('el botón de la wallet queda dentro del contenedor de RainbowKit, con sus estilos', async () => {
+    const { dialogo } = await abrirRetiro();
+
+    const cuenta = await within(dialogo).findByRole('button', { name: /0x/i });
+    expect(cuenta.closest('[data-rk]')).not.toBeNull();
+  });
+
   describe('antes de pedirlo', () => {
     it('no deja pedir un monto fuera de los topes o mayor al saldo', async () => {
       let pedidos = 0;
