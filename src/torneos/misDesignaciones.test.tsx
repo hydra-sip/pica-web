@@ -120,6 +120,24 @@ describe('Mis designaciones (HU-807)', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('No figurás como árbitro');
   });
 
+  it('al aceptar, el contador del menú baja sin cambiar de pantalla', async () => {
+    conDesignaciones([designacion]);
+    const { user } = await renderRuta('/mis-designaciones/9');
+
+    expect(
+      await screen.findByRole('link', { name: 'Designaciones: 1 sin responder' })
+    ).toBeInTheDocument();
+
+    for (const casilla of await screen.findAllByRole('checkbox')) await user.click(casilla);
+    await user.click(screen.getByRole('button', { name: 'Aceptar y confirmar' }));
+    expect(await screen.findByText('Estado: Aceptada')).toBeInTheDocument();
+
+    await waitFor(() => expect(screen.queryByLabelText('1 sin responder')).not.toBeInTheDocument());
+    expect(
+      screen.getByRole('link', { name: 'Designaciones: 0 sin responder' })
+    ).toBeInTheDocument();
+  });
+
   it('el menú y la campana muestran cuántas esperan respuesta, y no aparecen sin designaciones', async () => {
     conDesignaciones([designacion, { ...designacion, torneoId: 10, estado: 'ACEPTADO' }]);
     const { unmount } = await renderRuta('/mi-perfil');
