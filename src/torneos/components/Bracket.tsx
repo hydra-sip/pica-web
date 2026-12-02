@@ -2,6 +2,7 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { BracketTorneo, LadoBracket, PartidoBracket } from '../../api/torneoApi';
 import { cierrePorAusencia } from '../../partidos/formato';
+import { IconoTrofeo } from '../../shared/ui/Iconos';
 import { abreviarHash } from '../formato';
 import './Bracket.css';
 
@@ -98,12 +99,36 @@ export const Partido: React.FC<{ partido: PartidoBracket }> = ({ partido }) => {
   );
 };
 
+const RESULTADO_FIRME = ['CONFIRMADO', 'CORREGIDO', 'WALKOVER'];
+
+/** Con la final jugada y firme, una última columna con quien la ganó: el campeón. Mientras tanto, nada. */
+const ColumnaCampeon: React.FC<{ bracket: BracketTorneo }> = ({ bracket }) => {
+  const final = bracket.rondas[bracket.rondas.length - 1];
+  const partido = final?.partidos.length === 1 ? final.partidos[0] : null;
+  const campeon =
+    partido && RESULTADO_FIRME.includes(partido.estado)
+      ? [partido.local, partido.visitante].find((lado) => lado?.ganador)
+      : null;
+  if (!campeon) return null;
+  return (
+    <section className="bracket-ronda bracket-ronda-campeon" aria-label="Campeón">
+      <h3>Campeón</h3>
+      <div className="bracket-partidos">
+        <div className="bracket-campeon">
+          <IconoTrofeo size={22} />
+          <strong>{campeon.nombre}</strong>
+        </div>
+      </div>
+    </section>
+  );
+};
+
 /**
  * El bracket de eliminación directa (HU-207), compartido por la consola del organizador y la ficha pública: una
  * columna por ronda, de la primera a la final. En un celular se desliza de costado dentro de su caja. En la consola
  * cada partido lleva a su pantalla, donde se ve el resultado y se resuelven las objeciones (HU-304), y abajo, fuera
  * del enlace, lleva su `pie`: la programación (HU-308). El partido `resaltado` es el que acaba de cambiar en vivo
- * (HU-809).
+ * (HU-809). Con la final terminada, la última columna es la del campeón.
  */
 export const Bracket: React.FC<{
   bracket: BracketTorneo;
@@ -147,6 +172,7 @@ export const Bracket: React.FC<{
           </div>
         </section>
       ))}
+      <ColumnaCampeon bracket={bracket} />
     </div>
     {bracket.semilla && (
       <p className="bracket-semilla">
