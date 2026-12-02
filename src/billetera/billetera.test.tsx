@@ -26,6 +26,8 @@ describe('HU-602 / T602-3 (PICA-319): Mi billetera con saldos, movimientos y Car
     expect(within(gridSaldos).getByText(/\$ 5\.000,00/)).toBeInTheDocument();
 
     expect(within(gridSaldos).getByText('Ganancia acumulada')).toBeInTheDocument();
+    // no son solo premios: al árbitro le suma el honorario y al organizador la liquidación
+    expect(within(gridSaldos).getByText(/premios, honorarios de árbitro y liquidaciones/)).toBeInTheDocument();
     expect(within(gridSaldos).getByText(/\$ 8\.500,00/)).toBeInTheDocument();
 
     // 2. Movimientos con tipos en español y signos
