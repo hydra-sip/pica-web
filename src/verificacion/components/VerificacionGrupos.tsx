@@ -58,7 +58,9 @@ export const VerificacionGrupos: React.FC<{ datos: SorteoGrupos }> = ({ datos })
         <h3 className="verificacion-card-titulo">{datos.torneoNombre}</h3>
         <p className="verificacion-campo-explicacion">
           Los grupos todavía no se sortearon. El compromiso ya está publicado: la semilla va a ser
-          el valor de la ronda {datos.semillaRonda} de drand, que se fijó al cerrar la inscripción.
+          el valor de la ronda {datos.semillaRonda} de drand, la de la fecha de cierre de la
+          inscripción más 2 minutos (o la siguiente al cierre, si cerró después). Esa fecha es
+          pública desde que se publicó el torneo: nadie puede elegir la ronda.
         </p>
         {datos.compromisoHash && (
           <code className="verificacion-mono-box">{datos.compromisoHash}</code>
@@ -135,7 +137,7 @@ export const VerificacionGrupos: React.FC<{ datos: SorteoGrupos }> = ({ datos })
           titulo={`Compromiso (ronda ${datos.semillaRonda})`}
           valor={datos.compromisoHash ?? ''}
           ok={comprobacion?.compromiso}
-          explicacion="SHA-256 de lista:ronda, publicado antes de que la ronda de drand saliera: nadie podía conocer la semilla."
+          explicacion="SHA-256 de lista:ronda, publicado antes de que la ronda de drand saliera: nadie podía conocer la semilla. La ronda es la de la fecha de cierre de la inscripción más 2 minutos, pública desde que se publicó el torneo."
         />
         <Campo
           titulo="Semilla de drand"

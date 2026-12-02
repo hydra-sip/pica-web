@@ -500,7 +500,10 @@ export interface SorteoGrupos {
   listaSelladaEn: string | null;
   /** Las confirmadas que entraron al sorteo, por id. */
   inscripciones: number[];
-  /** La ronda de drand fijada al cerrar la inscripción. */
+  /**
+   * La ronda de drand fijada al cerrar la inscripción: la de la fecha de cierre anunciada más 2
+   * minutos, o la siguiente al cierre si esa ya había salido (PICA-489).
+   */
   semillaRonda: number | null;
   /** SHA-256 de listaHash:semillaRonda. */
   compromisoHash: string | null;
