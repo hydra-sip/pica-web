@@ -212,6 +212,13 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
 
     // Partido 101 no tiene pronóstico propio, no debe figurar en esta pestaña
     expect(screen.queryByTestId('partido-card-101')).not.toBeInTheDocument();
+
+    // en el orden en que se juegan: los del 20/10 (103 y 104) antes que el del 5/11 (102)
+    expect(screen.getAllByTestId(/^partido-card-/).map((c) => c.dataset.testid)).toEqual([
+      'partido-card-103',
+      'partido-card-104',
+      'partido-card-102',
+    ]);
   });
 
   it('permite filtrar por estado "Abiertos"', async () => {
