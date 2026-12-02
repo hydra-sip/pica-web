@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { PARTIDOS_PRONOSTICO_MOCK } from '../mocks/pronosticoHandlers';
 import { server } from '../mocks/server';
 import { renderRuta } from '../test/renderRuta';
 
@@ -145,6 +146,30 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
     // Partido 104: pronosticó 'X' (empate) y ganó local (1 - 0) -> 0 pts
     const cardFallo = screen.getByTestId('partido-card-104');
     expect(within(cardFallo).getByText(/no acertaste \(0 pts\)/i)).toBeInTheDocument();
+  });
+
+  it('un partido ganado por W.O. lo dice en lugar del marcador y en el resultado del pronóstico', async () => {
+    const partido104 = PARTIDOS_PRONOSTICO_MOCK.find((p) => p.partidoId === 104)!;
+    server.use(
+      http.get(`${API_URL}/pronosticos/partidos`, () =>
+        HttpResponse.json([
+          {
+            ...partido104,
+            estado: 'WALKOVER',
+            local: { ...partido104.local!, puntaje: null },
+            visitante: { ...partido104.visitante!, puntaje: null },
+          },
+        ])
+      )
+    );
+    await renderRuta('/pronosticos');
+
+    const card = await screen.findByTestId('partido-card-104');
+    expect(within(card).getByText('W.O.')).toBeInTheDocument();
+    expect(within(card).queryByText('VS')).not.toBeInTheDocument();
+    expect(
+      within(card).getByText('No acertaste: ganó Deportivo Central por W.O. (0 pts)')
+    ).toBeInTheDocument();
   });
 
   it('la pestaña de ranking muestra el podio y la tabla de posiciones con los participantes', async () => {
