@@ -436,11 +436,36 @@
 }
 
 /* Mis inscripciones (HU-209): una tarjeta por inscripción, como Mis designaciones */
+/* Mis inscripciones (CEF-22): con el ancho y el encabezado de las otras páginas (Mis torneos, Mi billetera); el
+   asistente de inscripción sigue en 480 px */
+.inscripcion-page.mis-inscripciones {
+  max-width: 1100px;
+  gap: var(--space-5);
+}
+
+.mis-inscripciones .inscripcion-encabezado {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+}
+
+.mis-inscripciones .inscripcion-encabezado h1 {
+  font-size: var(--text-2xl);
+  overflow-wrap: normal;
+}
+
+.mis-inscripciones .inscripcion-encabezado p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: var(--text-md);
+}
+
 .mis-inscripciones-lista {
   list-style: none;
   margin: 0;
   padding: 0;
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--space-4);
 }
 
@@ -448,6 +473,7 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
+  height: 100%;
 }
 
 .mi-inscripcion-cabecera {
@@ -477,7 +503,8 @@
 .mi-inscripcion-acciones {
   flex-direction: row;
   flex-wrap: wrap;
-  margin-top: var(--space-2);
+  margin-top: auto;
+  padding-top: var(--space-2);
 }
 
 .mis-inscripciones-vacio {
