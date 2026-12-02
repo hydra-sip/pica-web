@@ -80,7 +80,8 @@ describe('Cancelación de torneos (HU-605)', () => {
     expect(
       await screen.findByRole('button', { name: 'Cancelación en revisión (1)' })
     ).toBeInTheDocument();
-    expect(screen.getAllByText('Cancelación en revisión').length).toBeGreaterThan(0);
+    // en la tabla, corto; el nombre completo del estado queda en el title
+    expect(screen.getByTitle('Cancelación en revisión')).toHaveTextContent('En revisión');
   });
 
   describe('cancelar desde la consola', () => {

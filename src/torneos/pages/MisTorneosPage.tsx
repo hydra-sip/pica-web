@@ -23,6 +23,17 @@ const PESTANAS: EstadoTorneo[] = [
 
 const PASOS = ['', 'información y formato', 'cupos', 'esquema económico'];
 
+/** En la tabla el estado va corto para dejarle lugar al nombre; el completo queda en el title. */
+const ESTADO_CORTO: Record<EstadoTorneo, string> = {
+  BORRADOR: 'Borrador',
+  INSCRIPCION_ABIERTA: 'Abierta',
+  INSCRIPCION_CERRADA: 'Cerrada',
+  EN_CURSO: 'En curso',
+  FINALIZADO: 'Finalizado',
+  CANCELACION_EN_REVISION: 'En revisión',
+  CANCELADO: 'Cancelado',
+};
+
 const detalle = (t: MiTorneoResumen): string =>
   t.estado === 'BORRADOR' && t.pasoPendiente
     ? `Paso ${t.pasoPendiente} de 3 pendiente: ${PASOS[t.pasoPendiente]}`
@@ -229,12 +240,19 @@ export const MisTorneosPage: React.FC = () => {
                   <thead>
                     <tr>
                       <th scope="col">Torneo</th>
-                      <th scope="col">Deporte</th>
-                      <th scope="col">Inscriptos</th>
-                      <th scope="col">Pozo</th>
-                      <th scope="col">Estado</th>
-                      <th scope="col">Fecha</th>
-                      <th scope="col" aria-label="Acciones" />
+                      <th scope="col" className="torneos-col-ajustada">
+                        Inscriptos
+                      </th>
+                      <th scope="col" className="torneos-col-ajustada">
+                        Pozo
+                      </th>
+                      <th scope="col" className="torneos-col-ajustada">
+                        Estado
+                      </th>
+                      <th scope="col" className="torneos-col-ajustada">
+                        Fecha
+                      </th>
+                      <th scope="col" className="torneos-col-acciones" aria-label="Acciones" />
                     </tr>
                   </thead>
                   <tbody>
@@ -242,27 +260,31 @@ export const MisTorneosPage: React.FC = () => {
                       <tr key={t.id}>
                         <td className="torneos-col-nombre">
                           <span className="torneos-nombre-fila">{t.nombre}</span>
-                          <span className="torneos-celda-secundaria">{detalle(t)}</span>
+                          <span className="torneos-celda-secundaria">
+                            {t.disciplina} · {detalle(t)}
+                          </span>
                         </td>
-                        <td>{t.disciplina}</td>
-                        <td>
+                        <td className="torneos-col-ajustada">
                           {t.inscriptos}/{t.cupoMaximo ?? '—'}
                         </td>
-                        <td>
+                        <td className="torneos-col-ajustada">
                           {t.pozo === null ? '—' : pesos(t.pozo)}
                           {t.pozo !== null && t.pozoEstimado && (
                             <span className="torneos-celda-secundaria">estimado</span>
                           )}
                         </td>
-                        <td>
-                          <Badge tone={TONO_ESTADO_TORNEO[t.estado]}>
-                            {ESTADO_TORNEO_UI[t.estado] ?? t.estado}
+                        <td className="torneos-col-ajustada">
+                          <Badge
+                            tone={TONO_ESTADO_TORNEO[t.estado]}
+                            title={ESTADO_TORNEO_UI[t.estado]}
+                          >
+                            {ESTADO_CORTO[t.estado] ?? t.estado}
                           </Badge>
                         </td>
-                        <td className="torneos-col-fecha">
+                        <td className="torneos-col-ajustada">
                           {t.estado === 'BORRADOR' ? 'Sin publicar' : fecha(t.fechaInicio)}
                         </td>
-                        <td>
+                        <td className="torneos-col-acciones">
                           <div className="torneos-acciones-fila">
                             {/* Con varias rifas (CR-06), se ven todas en Mis rifas */}
                             {rifasDeTorneo?.get(t.id)?.length === 1 && (
