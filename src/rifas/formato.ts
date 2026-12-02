@@ -54,3 +54,14 @@ export const ESTADOS_TORNEO_CON_RIFA: EstadoTorneo[] = [
   'INSCRIPCION_ABIERTA',
   'INSCRIPCION_CERRADA',
 ];
+
+/**
+ * El aviso cuando otro reservó antes alguno de los números elegidos (409 NUMERO_NO_DISPONIBLE): «Alguien eligió antes
+ * el 7: elegí otro.» o «Alguien eligió antes los números 7 y 12: elegí otros.»
+ */
+export const avisoDeNumerosTomados = (numeros: number[]): string => {
+  if (numeros.length === 0) return 'Alguien eligió antes alguno de esos números: elegí otros.';
+  if (numeros.length === 1) return `Alguien eligió antes el ${numeros[0]}: elegí otro.`;
+  const lista = `${numeros.slice(0, -1).join(', ')} y ${numeros[numeros.length - 1]}`;
+  return `Alguien eligió antes los números ${lista}: elegí otros.`;
+};
