@@ -131,13 +131,8 @@
   vertical-align: middle;
 }
 
-/* Para que entre a 1366 px sin scroll: los encabezados y los tipos largos («Gastos administrativos») van en dos
-   renglones y el detalle corta donde haga falta; la fecha, los montos y el saldo no se cortan nunca */
-.billetera-tabla td .badge {
-  white-space: normal;
-  text-align: center;
-}
-
+/* Para que entre a 1366 px sin scroll: los encabezados van en dos renglones y el detalle corta donde haga falta;
+   el tipo, la fecha, los montos y el saldo no se cortan nunca */
 .billetera-tabla td.billetera-detalle {
   overflow-wrap: anywhere;
 }
