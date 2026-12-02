@@ -412,7 +412,10 @@ export const PartidoPage: React.FC = () => {
                     .catch(() => setComparada(null));
                   setMensaje({
                     tipo: 'exito',
-                    texto: 'Laudo emitido: el resultado quedó firme y la llave avanzó.',
+                    texto:
+                      p.fase === 'GRUPOS'
+                        ? 'Laudo emitido: el resultado quedó firme y la tabla del grupo se actualizó.'
+                        : 'Laudo emitido: el resultado quedó firme y la llave avanzó.',
                   });
                 }}
               />

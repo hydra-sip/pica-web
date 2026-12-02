@@ -10,6 +10,7 @@ import { eth } from './cargaCripto';
 import { enlaceTransaccion, FAUCET_BASE_SEPOLIA } from './pasarelaCargas';
 import { ProveedoresWallet } from './ProveedoresWallet';
 import { useCargaCripto } from './useCargaCripto';
+import { useReconectarWallet } from './useReconectarWallet';
 
 interface Props {
   usuarioId: number | string;
@@ -40,6 +41,7 @@ const ModalCargaConCripto: React.FC<Props> = ({ usuarioId, onCerrar, onAcreditad
   const { switchChain, isPending: cambiandoDeRed } = useSwitchChain();
   const enOtraRed = isConnected && chainId !== baseSepolia.id;
   const { estado, iniciar, pagar, reintentar } = useCargaCripto(usuarioId, onAcreditada);
+  const { reconectar, reconectada } = useReconectarWallet();
   const [montoTexto, setMontoTexto] = useState('');
   const ocupado = estado.fase === 'iniciando' || estado.fase === 'firmando';
 
@@ -51,7 +53,11 @@ const ModalCargaConCripto: React.FC<Props> = ({ usuarioId, onCerrar, onAcreditad
   return (
     <Modal isOpen onClose={onCerrar} title="Cargar con cripto" closeDisabled={ocupado}>
       <div className="billetera-modal-form">
-        <ConnectButton chainStatus="icon" showBalance={false} />
+        {/* el Modal se dibuja en el body, fuera del div[data-rk] de RainbowKitProvider: sin este, el botón queda
+            sin los estilos ni el tema de RainbowKit */}
+        <div data-rk="">
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
 
         {enOtraRed && (
           <Alerta>
@@ -196,8 +202,13 @@ const ModalCargaConCripto: React.FC<Props> = ({ usuarioId, onCerrar, onAcreditad
               <button type="button" className="btn btn-secondary" onClick={onCerrar}>
                 Cerrar
               </button>
+              {estado.error.tipo === 'sinAutorizacion' && !reconectada && (
+                <button type="button" className="btn btn-primary" onClick={reconectar}>
+                  Volver a conectar
+                </button>
+              )}
               {/* sin hash, la transacción no salió: se puede volver a pagar la misma carga */}
-              {!estado.hash && (
+              {!estado.hash && (estado.error.tipo !== 'sinAutorizacion' || reconectada) && (
                 <button
                   type="button"
                   className="btn btn-primary"

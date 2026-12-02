@@ -124,6 +124,29 @@
   color: var(--color-text);
 }
 
+/* La columna del campeón, después de la final */
+.bracket-ronda-campeon {
+  flex-basis: 180px;
+}
+
+.bracket-campeon {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px solid var(--color-warning-border);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-warning-bg);
+  color: var(--color-warning);
+}
+
+.bracket-campeon strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--color-text);
+}
+
 .bracket-lado-vacio {
   font-style: italic;
   color: var(--color-disabled-text);

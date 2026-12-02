@@ -11,6 +11,7 @@ import { Alerta, EnlaceBaseScan } from './CargaConCripto';
 import { FAUCET_BASE_SEPOLIA } from './pasarelaCargas';
 import { ProveedoresWallet } from './ProveedoresWallet';
 import { horaDeVencimiento, walletCorta } from './retiroCripto';
+import { useReconectarWallet } from './useReconectarWallet';
 import { useRetiroCripto } from './useRetiroCripto';
 
 interface Props {
@@ -33,6 +34,7 @@ const ModalRetiroACripto: React.FC<Props> = ({
   const { switchChain, isPending: cambiandoDeRed } = useSwitchChain();
   const enOtraRed = isConnected && chainId !== baseSepolia.id;
   const { estado, pedir, retomar, cobrar, reintentar } = useRetiroCripto({ onPedido, onCobrado });
+  const { reconectar, reconectada } = useReconectarWallet();
   const [montoTexto, setMontoTexto] = useState('');
   const [pendientes, setPendientes] = useState<RetiroCripto[]>([]);
   const ocupado = estado.fase === 'pidiendo' || estado.fase === 'firmando';
@@ -68,7 +70,11 @@ const ModalRetiroACripto: React.FC<Props> = ({
   return (
     <Modal isOpen onClose={onCerrar} title="Retirar a la wallet" closeDisabled={ocupado}>
       <div className="billetera-modal-form">
-        <ConnectButton chainStatus="icon" showBalance={false} />
+        {/* el Modal se dibuja en el body, fuera del div[data-rk] de RainbowKitProvider: sin este, el botón queda
+            sin los estilos ni el tema de RainbowKit */}
+        <div data-rk="">
+          <ConnectButton chainStatus="icon" showBalance={false} />
+        </div>
 
         {enOtraRed && (
           <Alerta>
@@ -241,10 +247,17 @@ const ModalRetiroACripto: React.FC<Props> = ({
               <button type="button" className="btn btn-secondary" onClick={onCerrar}>
                 Cerrar
               </button>
+              {estado.error.tipo === 'sinAutorizacion' && !reconectada && (
+                <button type="button" className="btn btn-primary" onClick={reconectar}>
+                  Volver a conectar
+                </button>
+              )}
               {/* el permiso sigue valiendo: sin cobro, se puede volver a intentar */}
-              {['firmaRechazada', 'sinFondos', 'otraWallet', 'revertida', 'inesperado'].includes(
+              {(['firmaRechazada', 'sinFondos', 'otraWallet', 'revertida', 'inesperado'].includes(
                 estado.error.tipo
-              ) && botonCobrar(estado.retiro, 'Cobrar de nuevo')}
+              ) ||
+                (estado.error.tipo === 'sinAutorizacion' && reconectada)) &&
+                botonCobrar(estado.retiro, 'Cobrar de nuevo')}
             </div>
           </>
         )}

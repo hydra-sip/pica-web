@@ -53,6 +53,7 @@ const panelEnCurso = (torneoId: number) => ({
   recaudado: 20000,
   gastosAdministrativos: 2000,
   aporteRifa: 0,
+  aporteRifaAcreditado: 0,
   gastos: 5000,
   reintegroOrganizador: 5000,
   comprometidoEnPremios: 15000,

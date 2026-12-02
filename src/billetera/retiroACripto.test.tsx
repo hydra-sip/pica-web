@@ -4,7 +4,7 @@ import { encodeErrorResult, encodeFunctionData } from 'viem';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { server } from '../mocks/server';
 import { renderRuta } from '../test/renderRuta';
-import { conectarWalletDePrueba } from '../test/wallet';
+import { conectarWalletDePrueba, CUENTA_NO_AUTORIZADA, volverAConectar } from '../test/wallet';
 import {
   agregarRetiroCriptoMock,
   CONTRATO_RETIROS,
@@ -20,6 +20,7 @@ import {
 import type { RetiroCripto } from '../api/billeteraApi';
 import { usarConfigWallet } from './cripto/configWallet';
 import { pasarelaRetirosAbi } from './cripto/pasarelaRetiros';
+import { horaDeVencimiento } from './cripto/retiroCripto';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
@@ -132,6 +133,13 @@ describe('HU-610 / T610-3 (PICA-456): Retirar a la wallet desde Mi billetera', (
     expect(cuerpo).toEqual({ monto: 10000, destino: CUENTA_DE_PRUEBA });
   });
 
+  it('el botón de la wallet queda dentro del contenedor de RainbowKit, con sus estilos', async () => {
+    const { dialogo } = await abrirRetiro();
+
+    const cuenta = await within(dialogo).findByRole('button', { name: /0x/i });
+    expect(cuenta.closest('[data-rk]')).not.toBeNull();
+  });
+
   describe('antes de pedirlo', () => {
     it('no deja pedir un monto fuera de los topes o mayor al saldo', async () => {
       let pedidos = 0;
@@ -218,6 +226,23 @@ describe('HU-610 / T610-3 (PICA-456): Retirar a la wallet desde Mi billetera', (
       expect(await within(dialogo).findByText(/Cobrado/)).toBeInTheDocument();
       // un solo pedido al back: el saldo se descontó una vez
       expect(saldoDisponible().getByText(/\$\s*5\.000,00/)).toBeInTheDocument();
+    });
+
+    it('si la wallet no autorizó la cuenta, pide volver a conectarla y después cobra el mismo permiso', async () => {
+      setCadenaMock({ errorAlEnviar: CUENTA_NO_AUTORIZADA });
+      const { user, dialogo } = await cobrarDiezMil();
+
+      expect(await within(dialogo).findByRole('alert')).toHaveTextContent(
+        'Tu wallet no autorizó esta cuenta para PICA'
+      );
+      expect(within(dialogo).queryByRole('button', { name: 'Cobrar de nuevo' })).toBeNull();
+
+      setCadenaMock({ errorAlEnviar: null });
+      await user.click(within(dialogo).getByRole('button', { name: 'Volver a conectar' }));
+      await volverAConectar();
+
+      await user.click(await within(dialogo).findByRole('button', { name: 'Cobrar de nuevo' }));
+      expect(await within(dialogo).findByText(/Cobrado/)).toBeInTheDocument();
     });
 
     it('sin ETH para el gas avisa antes de abrir la wallet y lleva al faucet', async () => {
@@ -323,5 +348,14 @@ describe('HU-610 / T610-3 (PICA-456): Retirar a la wallet desde Mi billetera', (
       expect(within(dialogo).queryByRole('button', { name: 'Cobrar de nuevo' })).toBeNull();
       expect(getTransaccionesEnviadas()).toHaveLength(0);
     });
+  });
+});
+
+describe('horaDeVencimiento', () => {
+  it('va en 24 h, así la oración termina con un solo punto', () => {
+    // 16:42 UTC son las 13:42 en Buenos Aires
+    const vence = Date.UTC(2026, 11, 1, 16, 42) / 1000;
+    expect(horaDeVencimiento(vence)).toBe('13:42');
+    expect(horaDeVencimiento(Date.UTC(2026, 11, 1, 3, 5) / 1000)).toBe('00:05');
   });
 });

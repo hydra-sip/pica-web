@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { alertaFraudeApi, EVENTO_ALERTAS_ACTUALIZADAS } from '../../api/alertaFraudeApi';
-import { torneoApi } from '../../api/torneoApi';
+import { EVENTO_DESIGNACIONES_ACTUALIZADAS, torneoApi } from '../../api/torneoApi';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { ToastNotificacion } from '../../notificaciones/components/ToastNotificacion';
 import { useNotificaciones } from '../../notificaciones/useNotificaciones';
@@ -11,7 +11,7 @@ import { Footer } from '../components/Footer';
 import { IncompleteProfileBanner } from '../components/IncompleteProfileBanner';
 import { IconoCampana, IconoEscudo, IconoSalir, IconoSitio } from '../ui/Iconos';
 import { LogoPica } from '../ui/LogoPica';
-import { ItemNavegacion, NAVEGACION, Seccion } from './navegacion';
+import { ItemNavegacion, NAVEGACION, porGrupo, Seccion } from './navegacion';
 import './AppLayout.css';
 
 const MAX_ITEMS_CELULAR = 5;
@@ -26,7 +26,7 @@ interface AppLayoutProps {
  */
 /**
  * Cuántas designaciones de árbitro tiene el usuario y cuántas esperan respuesta (HU-807): es el aviso en la
- * plataforma. Se vuelve a pedir al cambiar de pantalla, así el número baja después de responder.
+ * plataforma. Se vuelve a pedir al cambiar de pantalla y al responder una, así el número baja enseguida.
  */
 const useDesignaciones = (conSesion: boolean, pathname: string) => {
   const [cuenta, setCuenta] = useState({ total: 0, pendientes: 0 });
@@ -36,17 +36,25 @@ const useDesignaciones = (conSesion: boolean, pathname: string) => {
       return;
     }
     let vigente = true;
-    torneoApi
-      .misDesignaciones()
-      .then((d) => {
-        if (!vigente) return;
-        setCuenta({ total: d.length, pendientes: d.filter((x) => x.estado === 'PENDIENTE').length });
-      })
-      .catch(() => {
-        // Sin el número el menú sigue andando: no hace falta avisar.
-      });
+    const consultar = () => {
+      torneoApi
+        .misDesignaciones()
+        .then((d) => {
+          if (!vigente) return;
+          setCuenta({
+            total: d.length,
+            pendientes: d.filter((x) => x.estado === 'PENDIENTE').length,
+          });
+        })
+        .catch(() => {
+          // Sin el número el menú sigue andando: no hace falta avisar.
+        });
+    };
+    consultar();
+    window.addEventListener(EVENTO_DESIGNACIONES_ACTUALIZADAS, consultar);
     return () => {
       vigente = false;
+      window.removeEventListener(EVENTO_DESIGNACIONES_ACTUALIZADAS, consultar);
     };
   }, [conSesion, pathname]);
   return cuenta;
@@ -147,7 +155,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
         </Link>
 
         <nav aria-label="Navegación principal" className="app-sidebar-nav">
-          {items.map((item) => enlace(item, 'app-sidebar-item'))}
+          {porGrupo(seccion, items).map(({ grupo, items: delGrupo }) =>
+            grupo ? (
+              <div key={grupo} className="app-sidebar-grupo" role="group" aria-labelledby={`grupo-${grupo}`}>
+                <span id={`grupo-${grupo}`} className="app-sidebar-grupo-titulo">
+                  {grupo}
+                </span>
+                {delGrupo.map((item) => enlace(item, 'app-sidebar-item'))}
+              </div>
+            ) : (
+              <div key="sin-grupo" className="app-sidebar-grupo">
+                {delGrupo.map((item) => enlace(item, 'app-sidebar-item'))}
+              </div>
+            )
+          )}
           {seccion === 'admin' && (
             <Link to="/" className="app-sidebar-item">
               <IconoSitio />

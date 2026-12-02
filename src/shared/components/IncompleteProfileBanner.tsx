@@ -36,7 +36,11 @@ export const IncompleteProfileBanner: React.FC = () => {
     >
       <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.45rem' }}>
         <IconoAlerta size={16} />
-        <span><strong>Atención:</strong> Tu perfil requiere información adicional (documento y teléfono) para operar normalmente.</span>
+        {/* los cuatro que pide el back (Me.datosCompletos): no se sabe cuál falta, así que no se nombra uno solo */}
+        <span>
+          <strong>Atención:</strong> Para operar normalmente tu perfil tiene que tener documento,
+          fecha de nacimiento, domicilio y teléfono: completá los que faltan.
+        </span>
       </span>
       <Link
         to="/mi-perfil"

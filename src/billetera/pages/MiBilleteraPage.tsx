@@ -355,8 +355,9 @@ export const MiBilleteraPage: React.FC = () => {
           <div className="billetera-saldo-monto">
             {cargandoBilletera ? '-' : pesos(billetera?.gananciaAcumulada)}
           </div>
+          {/* suma todo lo que acredita la liquidación (Acreditador.acreditarSaldo), no solo los premios */}
           <div className="billetera-saldo-nota">
-            Premios ganados en torneos y sorteos de rifas
+            Lo que cobraste: premios, honorarios de árbitro y liquidaciones de lo que organizaste
           </div>
         </Card>
       </section>
@@ -432,7 +433,7 @@ export const MiBilleteraPage: React.FC = () => {
                             {tipoLabel}
                           </span>
                         </td>
-                        <td>
+                        <td className="billetera-detalle">
                           {/* la rifa primero: si tiene torneo, el movimiento trae los dos */}
                           {mov.rifa ? (
                             <Link to={`/rifas/${mov.rifa.id}`} className="billetera-enlace">

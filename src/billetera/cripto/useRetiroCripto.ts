@@ -4,6 +4,7 @@ import {
   ContractFunctionRevertedError,
   encodeFunctionData,
   InsufficientFundsError,
+  UnauthorizedProviderError,
   UserRejectedRequestError,
 } from 'viem';
 import { useConfig } from 'wagmi';
@@ -38,6 +39,13 @@ const errorDeEnvio = (err: unknown): ErrorRetiro => {
       return { tipo: 'firmaRechazada', mensaje: 'Cancelaste el cobro en la wallet.' };
     }
     if (err.walk((e) => e instanceof InsufficientFundsError)) return SIN_FONDOS;
+    if (err.walk((e) => e instanceof UnauthorizedProviderError)) {
+      return {
+        tipo: 'sinAutorizacion',
+        mensaje:
+          'Tu wallet no autorizó esta cuenta para PICA: volvé a conectarla y cobrá de nuevo.',
+      };
+    }
   }
   return { tipo: 'inesperado', mensaje: 'No se pudo enviar el cobro. Probá de nuevo.' };
 };

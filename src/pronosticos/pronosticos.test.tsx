@@ -1,8 +1,10 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import { http, HttpResponse } from 'msw';
 import { describe, expect, it } from 'vitest';
+import { PARTIDOS_PRONOSTICO_MOCK } from '../mocks/pronosticoHandlers';
 import { server } from '../mocks/server';
 import { renderRuta } from '../test/renderRuta';
+import { RANKING_PRONOSTICOS_MOCK } from '../mocks/pronosticoHandlers';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
@@ -147,6 +149,30 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
     expect(within(cardFallo).getByText(/no acertaste \(0 pts\)/i)).toBeInTheDocument();
   });
 
+  it('un partido ganado por W.O. lo dice en lugar del marcador y en el resultado del pronóstico', async () => {
+    const partido104 = PARTIDOS_PRONOSTICO_MOCK.find((p) => p.partidoId === 104)!;
+    server.use(
+      http.get(`${API_URL}/pronosticos/partidos`, () =>
+        HttpResponse.json([
+          {
+            ...partido104,
+            estado: 'WALKOVER',
+            local: { ...partido104.local!, puntaje: null },
+            visitante: { ...partido104.visitante!, puntaje: null },
+          },
+        ])
+      )
+    );
+    await renderRuta('/pronosticos');
+
+    const card = await screen.findByTestId('partido-card-104');
+    expect(within(card).getByText('W.O.')).toBeInTheDocument();
+    expect(within(card).queryByText('VS')).not.toBeInTheDocument();
+    expect(
+      within(card).getByText('No acertaste: ganó Deportivo Central por W.O. (0 pts)')
+    ).toBeInTheDocument();
+  });
+
   it('la pestaña de ranking muestra el podio y la tabla de posiciones con los participantes', async () => {
     const { user } = await renderRuta('/pronosticos');
 
@@ -172,6 +198,26 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
     const filaYo = screen.getByTestId('fila-ranking-2');
     expect(filaYo).toHaveClass('es-usuario-actual');
     expect(within(filaYo).getByText('Tú')).toBeInTheDocument();
+
+    // sin empates en puntos no hace falta explicar el desempate
+    expect(screen.queryByText(/A igual puntaje/)).not.toBeInTheDocument();
+  });
+
+  it('con dos empatados en puntos, explica por qué uno va antes', async () => {
+    const [primero, segundo, ...resto] = RANKING_PRONOSTICOS_MOCK;
+    server.use(
+      http.get(`${API_URL}/pronosticos/ranking`, () =>
+        HttpResponse.json({
+          torneoId: null,
+          posiciones: [primero, { ...segundo, puntos: primero.puntos }, ...resto],
+          miPosicion: null,
+        })
+      )
+    );
+    const { user } = await renderRuta('/pronosticos');
+    await user.click(await screen.findByRole('tab', { name: /tabla de posiciones \/ ranking/i }));
+
+    expect(await screen.findByText('A igual puntaje, va primero quien cargó antes su primer pronóstico.')).toBeInTheDocument();
   });
 
   it('permite filtrar por "Mis Pronósticos"', async () => {
@@ -187,6 +233,13 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
 
     // Partido 101 no tiene pronóstico propio, no debe figurar en esta pestaña
     expect(screen.queryByTestId('partido-card-101')).not.toBeInTheDocument();
+
+    // en el orden en que se juegan: los del 20/10 (103 y 104) antes que el del 5/11 (102)
+    expect(screen.getAllByTestId(/^partido-card-/).map((c) => c.dataset.testid)).toEqual([
+      'partido-card-103',
+      'partido-card-104',
+      'partido-card-102',
+    ]);
   });
 
   it('permite filtrar por estado "Abiertos"', async () => {
