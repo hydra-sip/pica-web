@@ -11,7 +11,7 @@ import { Footer } from '../components/Footer';
 import { IncompleteProfileBanner } from '../components/IncompleteProfileBanner';
 import { IconoCampana, IconoEscudo, IconoSalir, IconoSitio } from '../ui/Iconos';
 import { LogoPica } from '../ui/LogoPica';
-import { ItemNavegacion, NAVEGACION, Seccion } from './navegacion';
+import { ItemNavegacion, NAVEGACION, porGrupo, Seccion } from './navegacion';
 import './AppLayout.css';
 
 const MAX_ITEMS_CELULAR = 5;
@@ -155,7 +155,20 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
         </Link>
 
         <nav aria-label="Navegación principal" className="app-sidebar-nav">
-          {items.map((item) => enlace(item, 'app-sidebar-item'))}
+          {porGrupo(seccion, items).map(({ grupo, items: delGrupo }) =>
+            grupo ? (
+              <div key={grupo} className="app-sidebar-grupo" role="group" aria-labelledby={`grupo-${grupo}`}>
+                <span id={`grupo-${grupo}`} className="app-sidebar-grupo-titulo">
+                  {grupo}
+                </span>
+                {delGrupo.map((item) => enlace(item, 'app-sidebar-item'))}
+              </div>
+            ) : (
+              <div key="sin-grupo" className="app-sidebar-grupo">
+                {delGrupo.map((item) => enlace(item, 'app-sidebar-item'))}
+              </div>
+            )
+          )}
           {seccion === 'admin' && (
             <Link to="/" className="app-sidebar-item">
               <IconoSitio />
