@@ -111,6 +111,8 @@ export const walletCorta = (wallet: string) => `${wallet.slice(0, 6)}…${wallet
 /** La hora hasta la que se puede cobrar, en la zona de la Argentina. */
 export const horaDeVencimiento = (vence: number) =>
   new Date(vence * 1000).toLocaleTimeString('es-AR', {
+    // en 24 h, como el resto de la app: «13:42», sin el «p. m.» que choca con el punto de la oración
+    hourCycle: 'h23',
     hour: '2-digit',
     minute: '2-digit',
     timeZone: 'America/Argentina/Buenos_Aires',

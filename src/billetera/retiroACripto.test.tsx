@@ -20,6 +20,7 @@ import {
 import type { RetiroCripto } from '../api/billeteraApi';
 import { usarConfigWallet } from './cripto/configWallet';
 import { pasarelaRetirosAbi } from './cripto/pasarelaRetiros';
+import { horaDeVencimiento } from './cripto/retiroCripto';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
@@ -347,5 +348,14 @@ describe('HU-610 / T610-3 (PICA-456): Retirar a la wallet desde Mi billetera', (
       expect(within(dialogo).queryByRole('button', { name: 'Cobrar de nuevo' })).toBeNull();
       expect(getTransaccionesEnviadas()).toHaveLength(0);
     });
+  });
+});
+
+describe('horaDeVencimiento', () => {
+  it('va en 24 h, así la oración termina con un solo punto', () => {
+    // 16:42 UTC son las 13:42 en Buenos Aires
+    const vence = Date.UTC(2026, 11, 1, 16, 42) / 1000;
+    expect(horaDeVencimiento(vence)).toBe('13:42');
+    expect(horaDeVencimiento(Date.UTC(2026, 11, 1, 3, 5) / 1000)).toBe('00:05');
   });
 });
