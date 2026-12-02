@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PARTIDOS_PRONOSTICO_MOCK } from '../mocks/pronosticoHandlers';
 import { server } from '../mocks/server';
 import { renderRuta } from '../test/renderRuta';
+import { RANKING_PRONOSTICOS_MOCK } from '../mocks/pronosticoHandlers';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
 
@@ -197,6 +198,26 @@ describe('HU-306 / T306-2: Pronósticos y ranking', () => {
     const filaYo = screen.getByTestId('fila-ranking-2');
     expect(filaYo).toHaveClass('es-usuario-actual');
     expect(within(filaYo).getByText('Tú')).toBeInTheDocument();
+
+    // sin empates en puntos no hace falta explicar el desempate
+    expect(screen.queryByText(/A igual puntaje/)).not.toBeInTheDocument();
+  });
+
+  it('con dos empatados en puntos, explica por qué uno va antes', async () => {
+    const [primero, segundo, ...resto] = RANKING_PRONOSTICOS_MOCK;
+    server.use(
+      http.get(`${API_URL}/pronosticos/ranking`, () =>
+        HttpResponse.json({
+          torneoId: null,
+          posiciones: [primero, { ...segundo, puntos: primero.puntos }, ...resto],
+          miPosicion: null,
+        })
+      )
+    );
+    const { user } = await renderRuta('/pronosticos');
+    await user.click(await screen.findByRole('tab', { name: /tabla de posiciones \/ ranking/i }));
+
+    expect(await screen.findByText('A igual puntaje, va primero quien cargó antes su primer pronóstico.')).toBeInTheDocument();
   });
 
   it('permite filtrar por "Mis Pronósticos"', async () => {

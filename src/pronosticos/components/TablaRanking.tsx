@@ -21,6 +21,8 @@ export const TablaRanking: React.FC<TablaRankingProps> = ({ ranking, usuarioActu
   const primerPuesto = ranking.find((r) => r.posicion === 1);
   const segundoPuesto = ranking.find((r) => r.posicion === 2);
   const tercerPuesto = ranking.find((r) => r.posicion === 3);
+  // el back desempata por el primer pronóstico cargado (PronosticoService.obtenerRanking): se explica si hace falta
+  const hayEmpates = ranking.some((fila, i) => i > 0 && fila.puntos === ranking[i - 1].puntos);
 
   const getIniciales = (nombre: string, username: string) => {
     const texto = nombre?.trim() || username?.trim() || '?';
@@ -162,6 +164,11 @@ export const TablaRanking: React.FC<TablaRankingProps> = ({ ranking, usuarioActu
           </tbody>
         </table>
       </div>
+      {hayEmpates && (
+        <p className="pronosticos-nota-desempate" role="note">
+          A igual puntaje, va primero quien cargó antes su primer pronóstico.
+        </p>
+      )}
     </div>
   );
 };
