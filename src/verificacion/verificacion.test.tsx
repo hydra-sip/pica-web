@@ -335,6 +335,10 @@ describe('HU-504 / T504-3: Verificación de una rifa', () => {
     render(<VerificacionRifa datos={mockRifaVerificacion11} />);
 
     expect(screen.getByTestId('regla-sin-repetidos')).toHaveTextContent(/nadie gana dos veces/i);
+    // lo anónimo es la lista sellada: los ganadores se publican con su usuario
+    expect(screen.getByTestId('regla-sin-repetidos')).toHaveTextContent(
+      /los ganadores se publican con su usuario/i
+    );
     expect(
       screen.getByText(/"número;ticket;comprador" por cada número vendido/)
     ).toBeInTheDocument();
