@@ -21,6 +21,7 @@ const liquidado: PanelFinanciero = {
   recaudado: 4000,
   gastosAdministrativos: 400,
   aporteRifa: 300,
+  aporteRifaAcreditado: 300,
   gastos: 500,
   reintegroOrganizador: 500,
   comprometidoEnPremios: 3800,
@@ -137,12 +138,28 @@ describe('Panel financiero del torneo (HU-608 / T608-3)', () => {
     expect(pedidos).toContain('pdf');
   });
 
+  it('liquidado antes que la rifa, no cuenta el aporte como acreditado y avisa que llega al liquidarla', async () => {
+    server.use(
+      http.get(`${API_URL}/torneos/${TORNEO_A_CANCELAR}/panel-financiero`, () =>
+        HttpResponse.json({ ...liquidado, aporteRifaAcreditado: 0, comprometidoEnPremios: 3500 })
+      )
+    );
+    const { panel } = await panelFinanciero();
+
+    expect(indicador(panel, 'Premios acreditados')).toHaveTextContent(/\$\s3\.500,00/);
+    expect(indicador(panel, 'Premios acreditados')).toHaveTextContent(
+      'La rifa suma $ 300,00 más cuando se liquide'
+    );
+    expect(indicador(panel, 'Premios acreditados')).not.toHaveTextContent('Incluye');
+  });
+
   it('liquidado sin ganadores, no hay premios y dice que el pozo fue al organizador', async () => {
     server.use(
       http.get(`${API_URL}/torneos/${TORNEO_A_CANCELAR}/panel-financiero`, () =>
         HttpResponse.json({
           ...liquidado,
           aporteRifa: 0,
+          aporteRifaAcreditado: 0,
           reintegroOrganizador: 0,
           gastos: 0,
           comprometidoEnPremios: 0,

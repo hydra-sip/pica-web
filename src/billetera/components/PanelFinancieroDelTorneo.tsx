@@ -61,6 +61,12 @@ export const PanelFinancieroDelTorneo: React.FC<PanelFinancieroDelTorneoProps> =
     );
   }
 
+  // en curso el aporte de la rifa ya cuenta; liquidado, solo lo que se acreditó: el resto llega al liquidar la rifa
+  const aporteIncluido = panel.liquidado ? panel.aporteRifaAcreditado : panel.aporteRifa;
+  const aportePendiente = panel.liquidado
+    ? Math.round((panel.aporteRifa - panel.aporteRifaAcreditado) * 100) / 100
+    : 0;
+
   return (
     <Card as="section" className="panel-financiero" aria-label="Panel financiero">
       <div className="panel-financiero-encabezado">
@@ -136,11 +142,15 @@ export const PanelFinancieroDelTorneo: React.FC<PanelFinancieroDelTorneoProps> =
           <small>
             {panel.pozoAlOrganizador > 0
               ? `Nadie quedó en un puesto con premio: el pozo (${pesos(panel.pozoAlOrganizador)}) fue al organizador`
-              : panel.aporteRifa > 0
-                ? `Incluye ${pesos(panel.aporteRifa)} que aporta la rifa`
-                : panel.liquidado
-                  ? 'Acreditado a los ganadores'
-                  : 'Lo recaudado menos el reintegro de gastos'}
+              : aportePendiente > 0
+                ? aporteIncluido > 0
+                  ? `Incluye ${pesos(aporteIncluido)} de la rifa; suma ${pesos(aportePendiente)} más cuando se liquide`
+                  : `La rifa suma ${pesos(aportePendiente)} más cuando se liquide`
+                : aporteIncluido > 0
+                  ? `Incluye ${pesos(aporteIncluido)} que aporta la rifa`
+                  : panel.liquidado
+                    ? 'Acreditado a los ganadores'
+                    : 'Lo recaudado menos el reintegro de gastos'}
           </small>
         </div>
       </div>

@@ -73,6 +73,11 @@ export interface PanelFinanciero {
   recaudado: number;
   gastosAdministrativos: number;
   aporteRifa: number;
+  /**
+   * La parte de `aporteRifa` que ya se acreditó a los ganadores; 0 en curso. Liquidado el torneo antes que la rifa, el
+   * aporte llega cuando se liquida la rifa, y hasta entonces no está en `comprometidoEnPremios`.
+   */
+  aporteRifaAcreditado: number;
   gastos: number;
   reintegroOrganizador: number;
   comprometidoEnPremios: number;
