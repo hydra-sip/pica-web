@@ -35,7 +35,8 @@ interface ResolverObjecionProps {
 /**
  * El laudo de un partido objetado (wireframe "Laudo Arbitral", PICA-249), para el organizador o un árbitro con
  * permiso: el resultado oficial (el cargado, el que propone quien objetó u otro), la evidencia en la que se basa y la
- * justificación. Antes de confirmar, un modal muestra el cambio, quién avanza y el sello SHA-256 que va a quedar.
+ * justificación. Antes de confirmar, un modal muestra el cambio, quién avanza (en la fase de grupos, que cambia la
+ * tabla) y el sello SHA-256 que va a quedar.
  */
 export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
   partido,
@@ -115,6 +116,8 @@ export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
 
   const ganador = revisando && (ganaLocal(revisando.resultado) ? partido.local : partido.visitante);
   const mismo = revisando && texto(revisando.resultado) === texto(original);
+  // en grupos no avanza nadie (y se puede empatar): el resultado va a la tabla del grupo
+  const enGrupos = partido.fase === 'GRUPOS';
 
   return (
     <form className="partido-laudo" onSubmit={(e) => void revisar(e)} noValidate>
@@ -221,20 +224,31 @@ export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
               Volver
             </Button>
             <Button onClick={() => void confirmar()} loading={enviando} disabled={!definitivo}>
-              Confirmar laudo y avanzar llave
+              {enGrupos ? 'Confirmar laudo' : 'Confirmar laudo y avanzar llave'}
             </Button>
           </>
         }
       >
         {revisando && (
           <div className="partido-laudo-resumen">
-            <p>
-              {mismo
-                ? `Se confirma el resultado de la ${partido.nombreRonda}: ${texto(original)}`
-                : `El marcador de la ${partido.nombreRonda} pasará de ${texto(original)} a ${texto(revisando.resultado)}`}{' '}
-              y {ganador?.nombre}{' '}
-              {partido.nombreRonda === 'Final' ? 'será campeón.' : 'avanzará a la ronda siguiente.'}
-            </p>
+            {enGrupos ? (
+              <p>
+                {mismo
+                  ? `Se confirma el resultado del partido (${partido.nombreRonda}): ${texto(original)}.`
+                  : `El marcador del partido (${partido.nombreRonda}) pasará de ${texto(original)} a ${texto(revisando.resultado)}.`}{' '}
+                La tabla del grupo se actualiza con este resultado.
+              </p>
+            ) : (
+              <p>
+                {mismo
+                  ? `Se confirma el resultado de la ${partido.nombreRonda}: ${texto(original)}`
+                  : `El marcador de la ${partido.nombreRonda} pasará de ${texto(original)} a ${texto(revisando.resultado)}`}{' '}
+                y {ganador?.nombre}{' '}
+                {partido.nombreRonda === 'Final'
+                  ? 'será campeón.'
+                  : 'avanzará a la ronda siguiente.'}
+              </p>
+            )}
             <p className="partido-ayuda">Esta decisión se publica en la auditoría.</p>
             <div className="partido-laudo-actas">
               <div>
