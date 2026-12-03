@@ -1031,6 +1031,17 @@
   margin: var(--space-1) 0 0;
 }
 
+/* Qué respondió cada árbitro (PICA-490) */
+.torneos-consola-arbitros {
+  list-style: none;
+  margin: var(--space-1) 0 0;
+  padding: 0;
+}
+
+.torneos-consola-arbitros li + li {
+  margin-top: var(--space-1);
+}
+
 /* Honorarios arbitrales en la consola (HU-604) */
 .honorarios-ayuda {
   margin-bottom: var(--space-4);
