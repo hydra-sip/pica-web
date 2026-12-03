@@ -9,7 +9,7 @@ import { AvisoDeNavegacion } from '../components/AvisoDeNavegacion';
 import { ScrollAlInicio } from '../components/ScrollAlInicio';
 import { Footer } from '../components/Footer';
 import { IncompleteProfileBanner } from '../components/IncompleteProfileBanner';
-import { IconoCampana, IconoEscudo, IconoSalir, IconoSitio } from '../ui/Iconos';
+import { IconoCampana, IconoEscudo, IconoPuntos, IconoSalir, IconoSitio } from '../ui/Iconos';
 import { LogoPica } from '../ui/LogoPica';
 import { ItemNavegacion, NAVEGACION, porGrupo, Seccion } from './navegacion';
 import './AppLayout.css';
@@ -109,6 +109,15 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
     (!item.soloConDesignaciones || designaciones.total > 0) &&
     (!item.permisos || hasPermission(item.permisos));
   const items = NAVEGACION[seccion].filter(visible);
+  // Si no entran todos en la barra de abajo, los últimos van al panel de "Más"
+  const conMas = items.length > MAX_ITEMS_CELULAR;
+  const itemsBarra = conMas ? items.slice(0, MAX_ITEMS_CELULAR - 1) : items;
+  const itemsMas = conMas ? items.slice(MAX_ITEMS_CELULAR - 1) : [];
+  const [masAbierto, setMasAbierto] = useState(false);
+
+  useEffect(() => {
+    setMasAbierto(false);
+  }, [pathname]);
   // el número del escudo: las que esperan respuesta más las objeciones por resolver
   const porAtender = designaciones.pendientes + designaciones.objeciones;
   const detalleDesignaciones =
@@ -255,8 +264,27 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
       </div>
 
       <nav aria-label="Navegación principal" className="app-barra-inferior">
-        {items.slice(0, MAX_ITEMS_CELULAR).map((item) => enlace(item, 'app-barra-item'))}
+        {itemsBarra.map((item) => enlace(item, 'app-barra-item'))}
+        {conMas && (
+          <button
+            type="button"
+            className={`app-barra-item${masAbierto ? ' activo' : ''}`}
+            onClick={() => setMasAbierto(!masAbierto)}
+            aria-expanded={masAbierto}
+          >
+            <IconoPuntos />
+            <span>Más</span>
+          </button>
+        )}
       </nav>
+
+      {masAbierto && (
+        <div className="app-mas-fondo" onClick={() => setMasAbierto(false)}>
+          <nav aria-label="Más opciones" className="app-mas-panel" onClick={(e) => e.stopPropagation()}>
+            {itemsMas.map((item) => enlace(item, 'app-mas-item'))}
+          </nav>
+        </div>
+      )}
 
       {notificaciones.recienLlegada && (
         <ToastNotificacion notificacion={notificaciones.recienLlegada} onCerrar={notificaciones.cerrarToast} />
