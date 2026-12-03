@@ -73,3 +73,47 @@ describe('CR-06: Mis torneos con varias rifas por torneo', () => {
     expect(conDos.getByRole('link', { name: 'Crear rifa' })).toBeInTheDocument();
   });
 });
+
+describe('PICA-494: desde Mis torneos, «Ver torneo» lleva a la consola', () => {
+  it('con la inscripción abierta o en curso abre la consola; un borrador sigue en el asistente', async () => {
+    server.use(
+      http.get(`${API_URL}/torneos/mis-torneos`, () =>
+        HttpResponse.json({
+          content: [
+            torneo(1, 'Copa abierta'),
+            { ...torneo(2, 'Copa en juego'), estado: 'EN_CURSO' },
+            { ...torneo(3, 'Copa sin publicar'), estado: 'BORRADOR', pasoPendiente: 2 },
+          ],
+          page: { size: 20, number: 0, totalElements: 3, totalPages: 1 },
+          porEstado: { INSCRIPCION_ABIERTA: 1, EN_CURSO: 1, BORRADOR: 1 },
+          disciplinas: ['Fútbol 5'],
+        })
+      ),
+      http.get(`${API_URL}/rifas/mis-rifas`, () =>
+        HttpResponse.json({
+          content: [],
+          page: { size: 100, number: 0, totalElements: 0, totalPages: 0 },
+        })
+      )
+    );
+    render(
+      <MemoryRouter>
+        <MisTorneosPage />
+      </MemoryRouter>
+    );
+
+    const fila = async (nombre: string) => within((await screen.findByText(nombre)).closest('tr')!);
+
+    expect((await fila('Copa abierta')).getByRole('link', { name: 'Ver torneo' })).toHaveAttribute(
+      'href',
+      '/torneos/1/consola'
+    );
+    expect((await fila('Copa en juego')).getByRole('link', { name: 'Ver torneo' })).toHaveAttribute(
+      'href',
+      '/torneos/2/consola'
+    );
+    expect(
+      (await fila('Copa sin publicar')).getByRole('link', { name: 'Continuar edición' })
+    ).toHaveAttribute('href', '/torneos/3/editar?paso=2');
+  });
+});

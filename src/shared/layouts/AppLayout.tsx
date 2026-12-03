@@ -25,14 +25,15 @@ interface AppLayoutProps {
  * celular (desde 768 px cambia). Los ítems salen de NAVEGACION según la sesión y los permisos.
  */
 /**
- * Cuántas designaciones de árbitro tiene el usuario y cuántas esperan respuesta (HU-807): es el aviso en la
- * plataforma. Se vuelve a pedir al cambiar de pantalla y al responder una, así el número baja enseguida.
+ * Cuántas designaciones de árbitro tiene el usuario, cuántas esperan respuesta (HU-807) y cuántas objeciones esperan
+ * su laudo (PICA-491): es el aviso en la plataforma. Se vuelve a pedir al cambiar de pantalla, al responder una y
+ * cuando llega una objeción, así el número cambia enseguida.
  */
 const useDesignaciones = (conSesion: boolean, pathname: string) => {
-  const [cuenta, setCuenta] = useState({ total: 0, pendientes: 0 });
+  const [cuenta, setCuenta] = useState({ total: 0, pendientes: 0, objeciones: 0 });
   useEffect(() => {
     if (!conSesion) {
-      setCuenta({ total: 0, pendientes: 0 });
+      setCuenta({ total: 0, pendientes: 0, objeciones: 0 });
       return;
     }
     let vigente = true;
@@ -44,6 +45,7 @@ const useDesignaciones = (conSesion: boolean, pathname: string) => {
           setCuenta({
             total: d.length,
             pendientes: d.filter((x) => x.estado === 'PENDIENTE').length,
+            objeciones: d.reduce((suma, x) => suma + (x.objecionesPendientes ?? 0), 0),
           });
         })
         .catch(() => {
@@ -116,6 +118,13 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
   useEffect(() => {
     setMasAbierto(false);
   }, [pathname]);
+  // el número del escudo: las que esperan respuesta más las objeciones por resolver
+  const porAtender = designaciones.pendientes + designaciones.objeciones;
+  const detalleDesignaciones =
+    `${designaciones.pendientes} sin responder` +
+    (designaciones.objeciones > 0
+      ? ` y ${designaciones.objeciones} ${designaciones.objeciones === 1 ? 'objeción' : 'objeciones'} por resolver`
+      : '');
 
   const salir = async () => {
     await logout();
@@ -135,9 +144,9 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
     <NavLink key={item.ruta} to={item.ruta} end={item.exacta} className={({ isActive }) => `${clase}${isActive ? ' activo' : ''}`}>
       {item.icono}
       <span>{item.texto}</span>
-      {item.soloConDesignaciones && designaciones.pendientes > 0 && (
-        <span className="app-contador" aria-label={`${designaciones.pendientes} sin responder`}>
-          {designaciones.pendientes}
+      {item.soloConDesignaciones && porAtender > 0 && (
+        <span className="app-contador" aria-label={detalleDesignaciones}>
+          {porAtender}
         </span>
       )}
       {item.ruta === '/notificaciones' && notificaciones.noLeidas > 0 && (
@@ -219,11 +228,11 @@ export const AppLayout: React.FC<AppLayoutProps> = ({ seccion }) => {
               <Link
                 to="/mis-designaciones"
                 className="app-boton-icono app-campana"
-                aria-label={`Designaciones: ${designaciones.pendientes} sin responder`}
+                aria-label={`Designaciones: ${detalleDesignaciones}`}
                 title="Designaciones"
               >
                 <IconoEscudo />
-                {designaciones.pendientes > 0 && <span className="app-contador">{designaciones.pendientes}</span>}
+                {porAtender > 0 && <span className="app-contador">{porAtender}</span>}
               </Link>
             )}
             {isAuthenticated && (

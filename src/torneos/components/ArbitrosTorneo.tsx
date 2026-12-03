@@ -1,24 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import {
-  ArbitroDetalle,
-  ArbitroOpcion,
-  EstadoDesignacion,
-  PermisoArbitro,
-  torneoApi,
-} from '../../api/torneoApi';
+import { ArbitroDetalle, ArbitroOpcion, PermisoArbitro, torneoApi } from '../../api/torneoApi';
 import { mensajeDeError } from '../../shared/mensajesError';
-import { Badge, BadgeTone, Button, Input } from '../../shared/ui';
+import { Badge, Button, Input } from '../../shared/ui';
+import { RESPUESTA_ARBITRO } from '../designaciones';
 
 const PERMISOS: { codigo: PermisoArbitro; texto: string }[] = [
   { codigo: 'CARGAR_RESULTADOS', texto: 'Cargar y validar resultados' },
   { codigo: 'RESOLVER_OBJECIONES', texto: 'Resolver objeciones' },
 ];
-
-const ESTADO: Record<EstadoDesignacion, { texto: string; tono: BadgeTone }> = {
-  PENDIENTE: { texto: 'Pendiente de aceptación', tono: 'aviso' },
-  ACEPTADO: { texto: 'Aceptó', tono: 'exito' },
-  RECHAZADO: { texto: 'Rechazó', tono: 'peligro' },
-};
 
 const nombre = (a: { nombres: string; apellidos: string }) => `${a.nombres} ${a.apellidos}`;
 
@@ -158,7 +147,9 @@ export const ArbitrosTorneo: React.FC<ArbitrosTorneoProps> = ({
                       .map((p) => p.texto)
                       .join(' · ')}
                   </span>
-                  <Badge tone={ESTADO[a.estado].tono}>{ESTADO[a.estado].texto}</Badge>
+                  <Badge tone={RESPUESTA_ARBITRO[a.estado].tono}>
+                    {RESPUESTA_ARBITRO[a.estado].texto}
+                  </Badge>
                   {a.estado === 'RECHAZADO' && a.motivoRechazo && (
                     <span className="torneos-arbitro-motivo">Motivo: {a.motivoRechazo}</span>
                   )}

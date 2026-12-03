@@ -14,6 +14,13 @@ export const ESTADO_DESIGNACION: Record<EstadoDesignacion, { texto: string; tono
   RECHAZADO: { texto: 'Rechazada', tono: 'peligro' },
 };
 
+/** Lo mismo, del lado del organizador: qué respondió cada árbitro que designó. */
+export const RESPUESTA_ARBITRO: Record<EstadoDesignacion, { texto: string; tono: BadgeTone }> = {
+  PENDIENTE: { texto: 'Pendiente de aceptación', tono: 'aviso' },
+  ACEPTADO: { texto: 'Aceptó', tono: 'exito' },
+  RECHAZADO: { texto: 'Rechazó', tono: 'peligro' },
+};
+
 /** El código de imparcialidad del wireframe 49: hay que aceptar los tres para arbitrar. */
 export const COMPROMISOS = [
   'No tengo intereses deportivos ni económicos con los participantes del torneo.',
