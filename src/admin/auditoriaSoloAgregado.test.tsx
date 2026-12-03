@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import { authApi } from '../api/authApi';
 import { partidoApi, ObjecionComparada } from '../api/partidoApi';
 import { ComparativoObjecion } from '../partidos/components/ComparativoObjecion';
@@ -73,9 +73,7 @@ describe('RNF-AUD-01: Auditoría de solo agregado y visualización de solo lectu
       ],
     };
 
-    const { container } = render(
-      <ComparativoObjecion partidoId={42} comparada={mockComparada} />
-    );
+    const { container } = render(<ComparativoObjecion partidoId={42} comparada={mockComparada} />);
 
     const seccionHistorial = container.querySelector('.comparativo-historial');
     expect(seccionHistorial).toBeInTheDocument();
@@ -102,7 +100,7 @@ describe('RNF-AUD-01: Auditoría de solo agregado y visualización de solo lectu
     expect(seccionHistorial).not.toHaveTextContent(/editar/i);
   });
 
-  it('en el panel de administración, la tabla de auditoría criptográfica es de solo lectura y no expone acciones de modificación ni borrado', async () => {
+  it('en el panel de administración, la actividad reciente sale del libro de auditoría, es de solo lectura y no expone acciones de modificación ni borrado', async () => {
     await renderRuta('/admin', {
       usuario: 'anonimo',
       prepara: async () => {
@@ -111,12 +109,11 @@ describe('RNF-AUD-01: Auditoría de solo agregado y visualización de solo lectu
     });
 
     // Se visualiza la sección de auditoría
-    expect(
-      await screen.findByText('Actividad Reciente y Auditoría Criptográfica')
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('Registros inmutables firmados con hash SHA-256 para validación de transparencia.')
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Actividad reciente' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Ver el libro completo' })).toHaveAttribute(
+      'href',
+      '/admin/auditoria'
+    );
 
     const tabla = document.querySelector('.tabla-auditoria');
     expect(tabla).toBeInTheDocument();
@@ -124,20 +121,14 @@ describe('RNF-AUD-01: Auditoría de solo agregado y visualización de solo lectu
     // Las cabeceras corresponden únicamente a columnas de lectura de auditoría
     const headers = within(tabla as HTMLElement).getAllByRole('columnheader');
     const textosHeaders = headers.map((h) => h.textContent);
-    expect(textosHeaders).toEqual([
-      'EVENTO / ACCIÓN',
-      'ACTOR',
-      'HASH SHA-256',
-      'FECHA / HORA',
-      'ESTADO',
-    ]);
+    expect(textosHeaders).toEqual(['Acción', 'Sobre', 'Quién', 'Fecha y hora']);
     expect(textosHeaders).not.toContain('ACCIONES');
     expect(textosHeaders).not.toContain('ACCIONES DISPONIBLES');
 
-    // Filas de eventos auditados presentes
-    const filas = within(tabla as HTMLElement).getAllByRole('row');
-    // 1 header + 4 registros auditados
-    expect(filas.length).toBeGreaterThanOrEqual(5);
+    // los últimos registros del libro (los del mock), no datos de ejemplo
+    await waitFor(() => expect(within(tabla as HTMLElement).getAllByRole('row')).toHaveLength(6));
+    expect(tabla).not.toHaveTextContent('Cargando');
+    expect(tabla).not.toHaveTextContent('SHA-256');
 
     // No existen controles interactivos de edición ni borrado en la tabla
     const botonesTabla = within(tabla as HTMLElement).queryAllByRole('button');
@@ -162,4 +153,3 @@ describe('RNF-AUD-01: Auditoría de solo agregado y visualización de solo lectu
     expect(metodosPeligrosos).toEqual([]);
   });
 });
-
