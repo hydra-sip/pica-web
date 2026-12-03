@@ -8,7 +8,13 @@ import {
 import { erroresPorCampo, mensajeDeError } from '../../shared/mensajesError';
 import { Button, Field, Modal, Textarea } from '../../shared/ui';
 import { abreviarHash } from '../../torneos/formato';
-import { MARCADOR_VACIO, Marcador, erroresDelMarcador, payloadDelMarcador } from '../marcador';
+import {
+  MARCADOR_VACIO,
+  Marcador,
+  erroresDelMarcador,
+  payloadDelMarcador,
+  reglaDelPartido,
+} from '../marcador';
 import { selloDelLaudo } from '../sello';
 import { CamposMarcador } from './CamposMarcador';
 
@@ -72,7 +78,7 @@ export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
 
   const revisar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const faltan = opcion === 'otro' ? erroresDelMarcador(marcador, partido.fase === 'GRUPOS') : {};
+    const faltan = opcion === 'otro' ? erroresDelMarcador(marcador, reglaDelPartido(partido)) : {};
     if (evidenciaId === null) faltan.evidenciaId = 'Elegí la evidencia en la que te basás.';
     if (justificacion.trim() === '') faltan.justificacion = 'Explicá el fallo.';
     setErrores(faltan);
@@ -84,7 +90,7 @@ export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
         ? original
         : opcion === 'propuesta'
           ? propuesta
-          : payloadDelMarcador(marcador, partido.fase === 'GRUPOS');
+          : payloadDelMarcador(marcador, reglaDelPartido(partido));
     const evidencia = evidencias.find((x) => x.id === evidenciaId)!;
     setDefinitivo(false);
     setRevisando({
@@ -159,7 +165,7 @@ export const ResolverObjecion: React.FC<ResolverObjecionProps> = ({
       </fieldset>
       {opcion === 'otro' && (
         <CamposMarcador
-          conEmpate={partido.fase === 'GRUPOS'}
+          regla={reglaDelPartido(partido)}
           marcador={marcador}
           errores={errores}
           nombreLocal={partido.local?.nombre}

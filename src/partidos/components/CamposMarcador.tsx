@@ -1,6 +1,12 @@
 import React from 'react';
 import { Field, Input } from '../../shared/ui';
-import { Marcador, esEmpate } from '../marcador';
+import {
+  LLAVE_CON_PENALES,
+  Marcador,
+  ReglaEmpate,
+  nombreDefinicion,
+  pideDefinicion,
+} from '../marcador';
 
 interface CamposMarcadorProps {
   marcador: Marcador;
@@ -8,19 +14,20 @@ interface CamposMarcadorProps {
   nombreLocal?: string;
   nombreVisitante?: string;
   onChange: (marcador: Marcador) => void;
-  /** En la fase de grupos (CR-02) se puede empatar: no hay penales. */
-  conEmpate?: boolean;
+  /** Qué pasa con un empate según la disciplina y la fase (PICA-495). */
+  regla?: ReglaEmpate;
 }
 
-/** Los dos puntajes enfrentados y, si empatan, los penales. Lo usan la carga y la objeción. */
+/** Los dos puntajes enfrentados y, si empatan, los penales o el desempate. Lo usan la carga, la objeción y el laudo. */
 export const CamposMarcador: React.FC<CamposMarcadorProps> = ({
   marcador,
   errores,
   nombreLocal,
   nombreVisitante,
   onChange,
-  conEmpate = false,
+  regla = LLAVE_CON_PENALES,
 }) => {
+  const nombre = nombreDefinicion(regla) === 'penales' ? 'Penales' : 'Desempate';
   const campo = (nombre: keyof Marcador, label: React.ReactNode, error: string | undefined) => (
     <Field label={label} error={error}>
       <Input
@@ -42,13 +49,13 @@ export const CamposMarcador: React.FC<CamposMarcadorProps> = ({
         </span>
         {campo('visitante', nombreVisitante, errores.puntajeVisitante)}
       </div>
-      {esEmpate(marcador) && !conEmpate && (
+      {pideDefinicion(marcador, regla) && (
         <div className="partido-marcador">
-          {campo('penalesLocal', 'Penales local', errores.penalesLocal)}
+          {campo('penalesLocal', `${nombre} local`, errores.penalesLocal)}
           <span className="partido-guion" aria-hidden="true">
             -
           </span>
-          {campo('penalesVisitante', 'Penales visitante', errores.penalesVisitante)}
+          {campo('penalesVisitante', `${nombre} visitante`, errores.penalesVisitante)}
         </div>
       )}
     </>
