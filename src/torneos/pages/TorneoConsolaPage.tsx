@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { PartidoDetalle } from '../../api/partidoApi';
 import {
+  ArbitroDetalle,
   BracketTorneo,
   EstadoTorneo,
   GruposTorneo,
@@ -14,6 +15,7 @@ import { ObjecionesTorneo } from '../../partidos/components/ObjecionesTorneo';
 import { sinFechaParaJugar } from '../../partidos/formato';
 import { mensajeDeError } from '../../shared/mensajesError';
 import { Badge, Button, Card } from '../../shared/ui';
+import { ArbitrosDeLaConsola, motivoSinArbitro } from '../components/ArbitrosDeLaConsola';
 import { Bracket } from '../components/Bracket';
 import { CancelarTorneo } from '../components/CancelarTorneo';
 import { CheckinTorneo } from '../components/CheckinTorneo';
@@ -47,7 +49,8 @@ const conResultados = (bracket: BracketTorneo): boolean =>
  * organizador la cierra desde acá (HU-206); cerrada, se ve cuándo y el sello de la lista. Abajo, las inscripciones.
  * Con el bracket sorteado, las objeciones del torneo (PICA-247). La ventana de check-in del torneo y la fecha de cada
  * partido, en el bracket (HU-308). Si el torneo tiene rifa, lo que lleva vendido y su pozo (HU-406). Lo cobrado, en
- * custodia hasta que el torneo termine (HU-603), y los honorarios arbitrales que se depositan ahí (HU-604).
+ * custodia hasta que el torneo termine (HU-603), y los honorarios arbitrales que se depositan ahí (HU-604). Qué
+ * respondió cada árbitro designado, que se actualiza solo: sin uno que haya aceptado no se sortea (PICA-490).
  *
  * Dos pestañas (HU-608): Gestión, con todo lo de arriba, y Panel financiero, con los indicadores, la custodia, el
  * reparto de la liquidación y la descarga de la liquidación final.
@@ -72,6 +75,9 @@ export const TorneoConsolaPage: React.FC = () => {
   const [confirmadas, setConfirmadas] = useState<number | null>(null);
   /** Los cambios de fecha (CR-01); si no se pudieron traer, la consola sigue igual. */
   const [reprogramaciones, setReprogramaciones] = useState<ReprogramacionDetalle[]>([]);
+  /** Los designados y qué respondieron (PICA-490); null si no se pudieron traer: el back igual frena el sorteo. */
+  const [arbitros, setArbitros] = useState<ArbitroDetalle[] | null>(null);
+  const [recargaArbitros, setRecargaArbitros] = useState(0);
 
   const recargarConsola = useCallback(() => {
     if (!id) return;
@@ -91,6 +97,18 @@ export const TorneoConsolaPage: React.FC = () => {
     recargarConsola();
   }, [recargarConsola]);
 
+  useEffect(() => {
+    if (!id) return undefined;
+    let vigente = true;
+    torneoApi
+      .arbitros(Number(id))
+      .then((designados) => vigente && setArbitros(designados))
+      .catch(() => vigente && setArbitros(null));
+    return () => {
+      vigente = false;
+    };
+  }, [id, recargaArbitros]);
+
   const inscripcionAbierta = torneo?.estado === 'INSCRIPCION_ABIERTA';
   useEffect(() => {
     if (!id || !inscripcionAbierta) return;
@@ -109,6 +127,11 @@ export const TorneoConsolaPage: React.FC = () => {
       setTorneo((prev) => (prev ? { ...prev, estado: nuevoEstado as EstadoTorneo } : prev));
     },
     onActualizar: (data) => {
+      // un árbitro aceptó o rechazó: se vuelven a pedir los árbitros, que dicen si ya se puede sortear
+      if (data.tipo === 'DESIGNACION_RESPONDIDA') {
+        setRecargaArbitros((n) => n + 1);
+        return;
+      }
       // cambiaron las fechas y quizás se descartó la llave, o alguien se bajó por la nueva fecha (se liberó un lugar
       // y bajó el pozo): se vuelve a pedir todo, también las inscripciones
       if (data.tipo === 'TORNEO_REPROGRAMADO' || data.tipo === 'INSCRIPCION_REINTEGRADA') {
@@ -128,6 +151,7 @@ export const TorneoConsolaPage: React.FC = () => {
     },
     onReconnect: () => {
       recargarConsola();
+      setRecargaArbitros((n) => n + 1);
     },
   });
 
@@ -165,6 +189,8 @@ export const TorneoConsolaPage: React.FC = () => {
   const conGrupos = torneo.formato === 'GRUPOS_Y_ELIMINACION';
   const generado = bracket.rondas.length > 0;
   const puedeGenerar = torneo.estado === 'INSCRIPCION_CERRADA' && !generado;
+  // sin un árbitro que haya aceptado el back no sortea (SIN_ARBITROS): se avisa antes de tocar el botón
+  const sinArbitro = puedeGenerar && arbitros ? motivoSinArbitro(arbitros) : null;
   // los grupos salen de drand: con la misma lista sale lo mismo, no se vuelven a sortear
   const puedeRegenerar =
     !conGrupos &&
@@ -387,6 +413,7 @@ export const TorneoConsolaPage: React.FC = () => {
                     <code title={torneo.listaHash}>{abreviarHash(torneo.listaHash)}</code>
                   </p>
                 )}
+                {arbitros && <ArbitrosDeLaConsola torneoId={torneo.id} arbitros={arbitros} />}
                 <HistorialReprogramaciones reprogramaciones={reprogramaciones} conRechazos />
               </div>
               <div className="torneos-acciones">
@@ -430,9 +457,19 @@ export const TorneoConsolaPage: React.FC = () => {
                   </>
                 )}
                 {puedeGenerar && (
-                  <Button loading={sorteando} onClick={() => void sortear()}>
+                  <Button
+                    loading={sorteando}
+                    disabled={sinArbitro !== null}
+                    aria-describedby={sinArbitro ? 'torneo-sin-arbitro' : undefined}
+                    onClick={() => void sortear()}
+                  >
                     {conGrupos ? 'Sortear los grupos' : 'Generar bracket aleatorio'}
                   </Button>
+                )}
+                {sinArbitro && (
+                  <p id="torneo-sin-arbitro" className="torneos-subtitulo">
+                    {sinArbitro}
+                  </p>
                 )}
                 {puedeRegenerar && !confirmando && (
                   <Button
