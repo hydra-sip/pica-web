@@ -1,8 +1,16 @@
 import { httpClient } from './httpClient';
 import { PageResponse } from './usuarioApi';
 
-/** Los eventos de HU-808 que le llegan a un usuario. */
-export type TipoNotificacion = 'RIVAL_ASIGNADO' | 'CHECKIN_ABIERTO' | 'CRUCE_INICIADO' | 'RECLAMO_RESUELTO';
+/**
+ * Los eventos de HU-808 que le llegan a un usuario. RESULTADO_OBJETADO (PICA-491): al organizador y a los árbitros
+ * que pueden resolverla, con el enlace a las objeciones del torneo.
+ */
+export type TipoNotificacion =
+  | 'RIVAL_ASIGNADO'
+  | 'CHECKIN_ABIERTO'
+  | 'CRUCE_INICIADO'
+  | 'RECLAMO_RESUELTO'
+  | 'RESULTADO_OBJETADO';
 
 /** GET /me/notificaciones y lo que llega por WebSocket a /user/queue/notificaciones (HU-808). */
 export interface Notificacion {

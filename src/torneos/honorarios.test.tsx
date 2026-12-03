@@ -259,6 +259,7 @@ describe('HU-604 / T604-2: el árbitro ve sus honorarios (wireframe 49)', () => 
     respondidoEn: null,
     motivoRechazo: null,
     honorario: { monto: 30000, moneda: 'ARS', estado: 'EN_CUSTODIA' },
+    objecionesPendientes: 0,
   };
 
   it('la custodia de honorarios muestra el total retenido hasta la liquidación', async () => {

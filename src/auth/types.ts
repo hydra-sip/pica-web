@@ -31,6 +31,8 @@ export interface ProblemDetail {
   jugador?: { id: number; username: string; nombres: string; apellidos: string };
   /** Solo en SALDO_INSUFICIENTE: lo que hay que cargar para pagar el total (HU-603). */
   faltante?: number;
+  /** Solo en SEMILLA_NO_DISPONIBLE: cuándo sale la ronda de drand del sorteo de grupos. */
+  disponibleEn?: string;
 }
 
 export interface PersonaInfo {

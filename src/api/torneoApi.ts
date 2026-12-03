@@ -323,6 +323,8 @@ export interface MiDesignacion {
   motivoRechazo: string | null;
   /** El honorario depositado en la custodia del torneo (HU-604); null si no hay. */
   honorario: HonorarioDesignacion | null;
+  /** Los partidos objetados que esperan su laudo (PICA-491); 0 si no puede resolver objeciones. */
+  objecionesPendientes: number;
 }
 
 /** Un resultado del buscador de árbitros (GET /arbitros). */
@@ -500,7 +502,10 @@ export interface SorteoGrupos {
   listaSelladaEn: string | null;
   /** Las confirmadas que entraron al sorteo, por id. */
   inscripciones: number[];
-  /** La ronda de drand fijada al cerrar la inscripción. */
+  /**
+   * La ronda de drand fijada al cerrar la inscripción: la de la fecha de cierre anunciada más 2
+   * minutos, o la siguiente al cierre si esa ya había salido (PICA-489).
+   */
   semillaRonda: number | null;
   /** SHA-256 de listaHash:semillaRonda. */
   compromisoHash: string | null;
