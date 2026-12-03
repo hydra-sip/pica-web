@@ -151,8 +151,8 @@ describe('el marcador de un partido de grupos (CR-02-7)', () => {
   const empate = { ...MARCADOR_VACIO, local: '1', visitante: '1' };
 
   it('en grupos se puede empatar sin penales', () => {
-    expect(erroresDelMarcador(empate, true)).toEqual({});
-    expect(payloadDelMarcador(empate, true)).toEqual({
+    expect(erroresDelMarcador(empate, { definicion: 'PENALES', enGrupos: true })).toEqual({});
+    expect(payloadDelMarcador(empate, { definicion: 'PENALES', enGrupos: true })).toEqual({
       puntajeLocal: 1,
       puntajeVisitante: 1,
       penalesLocal: null,
