@@ -6,6 +6,7 @@ import { BracketTorneo, TorneoInformacion } from '../api/torneoApi';
 import { RifaDetalle } from '../api/rifaApi';
 import { AuthProvider } from '../auth/context/AuthContext';
 import { server } from '../mocks/server';
+import { esperarSuscripcionALaRifa, esperarSuscripcionAlTorneo } from '../test/tiempoReal';
 import { BracketDelTorneo } from '../torneos/components/BracketDelTorneo';
 import { TorneoConsolaPage } from '../torneos/pages/TorneoConsolaPage';
 import { TorneoDetallePage } from '../torneos/pages/TorneoDetallePage';
@@ -260,6 +261,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     const aDefinirIniciales = screen.getAllByText('A definir');
     expect(aDefinirIniciales.length).toBe(2);
 
+    await esperarSuscripcionAlTorneo(100);
     // Simular que el backend emite la confirmación de resultado con el bracket avanzado
     mockEmitTorneoEvent(100, {
       tipo: 'RESULTADO_CONFIRMADO',
@@ -307,6 +309,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     const elementosPozoInicial = await screen.findAllByText(/\$ 48\.000/);
     expect(elementosPozoInicial.length).toBeGreaterThan(0);
 
+    await esperarSuscripcionAlTorneo(100, 3); // la ficha, el bracket y el próximo cruce
     // Se registra una venta que incrementa el pozo a $ 62.500
     mockEmitTorneoEvent(100, {
       tipo: 'VENTA_REGISTRADA',
@@ -351,6 +354,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     // Esperar al estado inicial: "En curso"
     expect(await screen.findByText(/En curso/i)).toBeInTheDocument();
 
+    await esperarSuscripcionAlTorneo(100, 3); // la ficha, el bracket y el próximo cruce
     // Se emite un cambio de estado a FINALIZADO
     mockEmitTorneoEvent(100, {
       tipo: 'ESTADO_CAMBIADO',
@@ -403,6 +407,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     expect(pozosIniciales.length).toBeGreaterThan(0);
     expect(llamadasGetSlug).toBe(1);
 
+    await esperarSuscripcionAlTorneo(100, 3); // la ficha, el bracket y el próximo cruce
     // 1. Simular desconexión momentánea del cliente
     mockDisconnect();
 
@@ -465,6 +470,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     expect(screen.getByText('Borrador')).toBeInTheDocument();
     expect(llamadasRifa).toBe(1);
 
+    await esperarSuscripcionALaRifa(200);
     // Simular evento en tiempo real en la rifa (cambio de estado a EN_VENTA y título nuevo)
     mockEmitRifaEvent(200, {
       tipo: 'RIFA_ACTUALIZADA',
@@ -552,6 +558,7 @@ describe('HU-305: Actualización en tiempo real de bracket, pozo y estado', () =
     expect(screen.getByText('Semifinal')).toBeInTheDocument();
     expect(llamadasBracket).toBe(1);
 
+    await esperarSuscripcionAlTorneo(100);
     // Evento de bracket en tiempo real
     mockEmitTorneoEvent(100, {
       tipo: 'BRACKET_ACTUALIZADO',

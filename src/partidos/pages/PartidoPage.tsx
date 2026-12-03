@@ -31,7 +31,13 @@ import {
   sinFechaParaJugar,
   tiempoRestante,
 } from '../formato';
-import { MARCADOR_VACIO, Marcador, erroresDelMarcador, payloadDelMarcador } from '../marcador';
+import {
+  MARCADOR_VACIO,
+  Marcador,
+  erroresDelMarcador,
+  payloadDelMarcador,
+  reglaDelPartido,
+} from '../marcador';
 import '../partidos.css';
 
 const marcador = (lado: LadoBracket | null): string =>
@@ -190,7 +196,7 @@ export const PartidoPage: React.FC = () => {
 
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const faltan = erroresDelMarcador(form, partido.fase === 'GRUPOS');
+    const faltan = erroresDelMarcador(form, reglaDelPartido(partido));
     setErrores(faltan);
     if (Object.keys(faltan).length > 0) return;
 
@@ -200,7 +206,7 @@ export const PartidoPage: React.FC = () => {
       setPartido(
         await partidoApi.cargarResultado(
           partido.id,
-          payloadDelMarcador(form, partido.fase === 'GRUPOS')
+          payloadDelMarcador(form, reglaDelPartido(partido))
         )
       );
       setMensaje({
@@ -303,7 +309,7 @@ export const PartidoPage: React.FC = () => {
         {puedeCargar ? (
           <form className="partido-form" onSubmit={(e) => void enviar(e)} noValidate>
             <CamposMarcador
-              conEmpate={partido.fase === 'GRUPOS'}
+              regla={reglaDelPartido(partido)}
               marcador={form}
               errores={errores}
               nombreLocal={partido.local?.nombre}

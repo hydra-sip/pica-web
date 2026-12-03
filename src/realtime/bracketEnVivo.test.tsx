@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BracketTorneo, EstadoPartido } from '../api/torneoApi';
 import { server } from '../mocks/server';
 import { BracketDelTorneo } from '../torneos/components/BracketDelTorneo';
+import { esperarSuscripcionAlTorneo } from '../test/tiempoReal';
 import { mockDisconnect, mockEmitTorneoEvent, mockReconnect } from './websocketService';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
@@ -83,6 +84,7 @@ const servidor = (inicial: BracketTorneo) => {
 const mostrar = async () => {
   render(<BracketDelTorneo torneoId={TORNEO} />);
   expect(await screen.findByText('Semifinal')).toBeInTheDocument();
+  await esperarSuscripcionAlTorneo(TORNEO);
 };
 
 const halconesEnLaFinal = () =>

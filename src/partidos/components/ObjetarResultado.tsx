@@ -2,7 +2,13 @@ import React, { useState } from 'react';
 import { PartidoDetalle, partidoApi } from '../../api/partidoApi';
 import { erroresPorCampo, mensajeDeError } from '../../shared/mensajesError';
 import { Button, Field, Textarea } from '../../shared/ui';
-import { MARCADOR_VACIO, Marcador, erroresDelMarcador, payloadDelMarcador } from '../marcador';
+import {
+  MARCADOR_VACIO,
+  Marcador,
+  erroresDelMarcador,
+  payloadDelMarcador,
+  reglaDelPartido,
+} from '../marcador';
 import { CamposMarcador } from './CamposMarcador';
 
 const MAXIMO_MOTIVO = 1000;
@@ -33,7 +39,7 @@ export const ObjetarResultado: React.FC<ObjetarResultadoProps> = ({
 
   const objetar = async (e: React.FormEvent) => {
     e.preventDefault();
-    const faltan = erroresDelMarcador(marcador, partido.fase === 'GRUPOS');
+    const faltan = erroresDelMarcador(marcador, reglaDelPartido(partido));
     if (motivo.trim() === '') faltan.motivo = 'Contá por qué no coincide.';
     if (!conEvidencia) faltan.evidencia = SIN_EVIDENCIA;
     setErrores(faltan);
@@ -44,7 +50,7 @@ export const ObjetarResultado: React.FC<ObjetarResultadoProps> = ({
     try {
       onObjetado(
         await partidoApi.objetarResultado(partido.id, {
-          ...payloadDelMarcador(marcador, partido.fase === 'GRUPOS'),
+          ...payloadDelMarcador(marcador, reglaDelPartido(partido)),
           motivo: motivo.trim(),
         })
       );
@@ -63,7 +69,7 @@ export const ObjetarResultado: React.FC<ObjetarResultadoProps> = ({
       <strong>¿El resultado no coincide?</strong>
       <p className="partido-ayuda">Cargá el resultado que fue para vos y por qué.</p>
       <CamposMarcador
-        conEmpate={partido.fase === 'GRUPOS'}
+        regla={reglaDelPartido(partido)}
         marcador={marcador}
         errores={errores}
         nombreLocal={partido.local?.nombre}
@@ -75,7 +81,7 @@ export const ObjetarResultado: React.FC<ObjetarResultadoProps> = ({
           rows={3}
           maxLength={MAXIMO_MOTIVO}
           value={motivo}
-          placeholder="Ej.: terminó 2-2 y se definió por penales. Pido revisar la planilla."
+          placeholder="Ej.: terminó 2-1 para nosotros. Pido revisar la planilla."
           onChange={(e) => setMotivo(e.target.value)}
         />
       </Field>

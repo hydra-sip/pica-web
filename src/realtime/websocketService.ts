@@ -367,6 +367,19 @@ class WebSocketService {
   }
 
   // --- Testing y Simulación ---
+  /** Cuántos escuchan el torneo. Los tests lo esperan antes de simular un mensaje (ver `src/test/tiempoReal.ts`). */
+  public suscripcionesAlTorneo(torneoId: number): number {
+    return this.torneoListeners.get(torneoId)?.size ?? 0;
+  }
+
+  public suscripcionesALaRifa(rifaId: number): number {
+    return this.rifaListeners.get(rifaId)?.size ?? 0;
+  }
+
+  public suscripcionesANotificaciones(): number {
+    return this.notificacionListeners.size;
+  }
+
   public mockEmitTorneoEvent(torneoId: number, payload: unknown) {
     this.emitTorneoLocal(torneoId, payload);
   }

@@ -94,8 +94,9 @@ describe('mi inscripción', () => {
     await renderRuta(RUTA, { prepara: individualConfirmada });
 
     expect(await screen.findByRole('heading', { name: 'Mi inscripción' })).toBeInTheDocument();
-    expect(screen.getByText(/Participante: Usuario PICA/)).toBeInTheDocument();
-    expect(screen.getByText(/Desafío Individual de Ping Pong/)).toBeInTheDocument();
+    // el comprobante del pago, que llega después, también nombra al torneo: se busca en la tarjeta
+    const tarjeta = screen.getByText(/Participante: Usuario PICA/).parentElement!;
+    expect(within(tarjeta).getByText(/Desafío Individual de Ping Pong/)).toBeInTheDocument();
     expect(screen.queryByRole('list', { name: 'Nómina' })).not.toBeInTheDocument();
   });
 

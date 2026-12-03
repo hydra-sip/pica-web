@@ -1,6 +1,9 @@
 import { customFetch, httpClient } from './httpClient';
 import { EstadoPartido, LadoBracket } from './torneoApi';
 
+/** PICA-495: qué pasa si un partido termina empatado, según la disciplina del torneo. */
+export type DefinicionEmpate = 'PENALES' | 'DESEMPATE' | 'SIN_EMPATE';
+
 export type Lado = 'LOCAL' | 'VISITANTE';
 
 /** GET /partidos/{id} (HU-301): el partido con lo que hace falta para cargar, aceptar, objetar o laudar el resultado. */
@@ -37,6 +40,8 @@ export interface PartidoDetalle {
   puedoResolver: boolean;
   /** Si quien consulta puede sancionar a sus jugadores (HU-803): el organizador o un árbitro que aceptó. */
   puedoSancionar: boolean;
+  /** PICA-495: penales (fútbol), desempate (el resto) o sin empate (tenis, pádel, vóley, básquet). */
+  definicionEmpate?: DefinicionEmpate;
 }
 
 /** La objeción: quién objetó, por qué y el resultado que propone; y el laudo, si ya se resolvió. */
