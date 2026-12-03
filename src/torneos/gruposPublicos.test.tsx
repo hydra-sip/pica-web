@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { BracketTorneo, GruposTorneo } from '../api/torneoApi';
 import { server } from '../mocks/server';
 import { mockEmitTorneoEvent } from '../realtime/websocketService';
+import { esperarSuscripcionAlTorneo } from '../test/tiempoReal';
 import { BracketDelTorneo } from './components/BracketDelTorneo';
 import { GruposPublicos } from './components/GruposPublicos';
 
@@ -61,6 +62,7 @@ describe('los grupos en la ficha pública (CR-02-8)', () => {
     expect(screen.getAllByRole('cell', { name: '0' }).length).toBeGreaterThan(0);
 
     puntos = 3;
+    await esperarSuscripcionAlTorneo(77);
     act(() => {
       mockEmitTorneoEvent(77, { tipo: 'RESULTADO_CONFIRMADO', torneoId: 77 });
     });

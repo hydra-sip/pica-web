@@ -161,8 +161,8 @@ describe('HU-802: el índice en Mi perfil', () => {
     await renderRuta('/mi-perfil');
 
     expect(await screen.findByRole('region', { name: 'Índice de fair play' })).toBeInTheDocument();
-    expect(await screen.findByRole('region', { name: 'Mis sanciones' })).toHaveTextContent(
-      'No tenés sanciones.'
-    );
+    // la sección aparece con «Cargando sanciones...» y las sanciones llegan después
+    const sanciones = await screen.findByRole('region', { name: 'Mis sanciones' });
+    expect(await within(sanciones).findByText('No tenés sanciones.')).toBeInTheDocument();
   });
 });
