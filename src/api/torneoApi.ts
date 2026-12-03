@@ -323,6 +323,8 @@ export interface MiDesignacion {
   motivoRechazo: string | null;
   /** El honorario depositado en la custodia del torneo (HU-604); null si no hay. */
   honorario: HonorarioDesignacion | null;
+  /** Los partidos objetados que esperan su laudo (PICA-491); 0 si no puede resolver objeciones. */
+  objecionesPendientes: number;
 }
 
 /** Un resultado del buscador de árbitros (GET /arbitros). */

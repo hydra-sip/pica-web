@@ -25,6 +25,8 @@ export const accion = (notificacion: Notificacion): string => {
       return 'Ver detalles del cruce';
     case 'RECLAMO_RESUELTO':
       return notificacion.enlace === '/billetera' ? 'Ver saldo en Billetera' : 'Ver la rifa';
+    case 'RESULTADO_OBJETADO':
+      return 'Resolver la objeción';
   }
 };
 
@@ -38,5 +40,7 @@ export const IconoNotificacion: React.FC<{ notificacion: Notificacion }> = ({ no
       return <IconoEscudoCheck size={16} />;
     case 'RECLAMO_RESUELTO':
       return notificacion.enlace === '/billetera' ? <IconoBilletera size={16} /> : <IconoAlerta size={16} />;
+    case 'RESULTADO_OBJETADO':
+      return <IconoAlerta size={16} />;
   }
 };
