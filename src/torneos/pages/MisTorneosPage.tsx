@@ -28,20 +28,13 @@ const detalle = (t: MiTorneoResumen): string =>
     ? `Paso ${t.pasoPendiente} de 3 pendiente: ${PASOS[t.pasoPendiente]}`
     : (t.sede ?? 'Online');
 
-/** Un borrador abre el asistente en el paso pendiente; uno publicado, su confirmación con el enlace y el sello (para editarlo está "Editar"). */
+/**
+ * Un borrador abre el asistente en el paso pendiente; uno publicado, en cualquier estado, su consola: ahí el
+ * organizador gestiona árbitros, rifas, la cancelación (HU-605) y después la llave (PICA-217). La confirmación con el
+ * enlace y el sello se sigue mostrando al publicar.
+ */
 const rutaDeEdicion = (t: MiTorneoResumen): string => {
-  // con la inscripción cerrada, la consola: ahí se sortea el bracket y después se sigue el torneo (PICA-217)
-  // cancelado o en revisión (HU-605), la consola muestra la cancelación
-  if (
-    t.estado === 'INSCRIPCION_CERRADA' ||
-    t.estado === 'EN_CURSO' ||
-    t.estado === 'FINALIZADO' ||
-    t.estado === 'CANCELACION_EN_REVISION' ||
-    t.estado === 'CANCELADO'
-  ) {
-    return `/torneos/${t.id}/consola`;
-  }
-  if (t.estado !== 'BORRADOR') return `/torneos/${t.id}/publicado`;
+  if (t.estado !== 'BORRADOR') return `/torneos/${t.id}/consola`;
   const pendiente = t.pasoPendiente ?? 1;
   return pendiente >= 2 ? `/torneos/${t.id}/editar?paso=${pendiente}` : `/torneos/${t.id}/editar`;
 };
