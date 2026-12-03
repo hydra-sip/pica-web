@@ -5,6 +5,7 @@ import { ArbitroDetalle } from '../api/torneoApi';
 import { prepararTorneoACancelar, TORNEO_A_CANCELAR } from '../mocks/cancelacionHandlers';
 import { server } from '../mocks/server';
 import { mockEmitTorneoEvent } from '../realtime/websocketService';
+import { esperarSuscripcionAlTorneo } from '../test/tiempoReal';
 import { renderRuta } from '../test/renderRuta';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
@@ -68,6 +69,7 @@ describe('PICA-490: la consola dice si el árbitro aceptó la designación', () 
     expect(await sortear()).toBeDisabled();
 
     back.designados = [martin({ estado: 'ACEPTADO', respondidoEn: '2026-12-03T17:05:00Z' })];
+    await esperarSuscripcionAlTorneo(TORNEO_A_CANCELAR);
     mockEmitTorneoEvent(TORNEO_A_CANCELAR, {
       tipo: 'DESIGNACION_RESPONDIDA',
       torneoId: TORNEO_A_CANCELAR,

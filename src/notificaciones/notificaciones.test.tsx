@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { Notificacion } from '../api/notificacionApi';
 import { agregarNotificacionMock } from '../mocks/notificacionHandlers';
 import { websocketService } from '../realtime/websocketService';
+import { esperarSuscripcionANotificaciones } from '../test/tiempoReal';
 import { renderRuta } from '../test/renderRuta';
 
 // El participante de los mocks (usuario / user123)
@@ -46,6 +47,7 @@ describe('Campana y centro de notificaciones (HU-808)', () => {
     const { user, ubicacion } = await renderRuta('/');
     await waitFor(() => expect(campana()).toHaveAccessibleName('Notificaciones: 1 sin leer'));
 
+    await esperarSuscripcionANotificaciones();
     act(() => websocketService.mockEmitNotificacion(enVivo()));
 
     const aviso = await screen.findByRole('status', { name: 'Nueva notificación' });
@@ -147,6 +149,7 @@ describe('Campana y centro de notificaciones (HU-808)', () => {
     await renderRuta('/notificaciones');
     await screen.findByRole('button', { name: /Tu rival en Semifinal/ });
 
+    await esperarSuscripcionANotificaciones(2); // la campana y el centro
     act(() => websocketService.mockEmitNotificacion(enVivo()));
 
     const tarjetas = await screen.findAllByRole('button', { name: /^Nueva: / });

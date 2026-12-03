@@ -6,6 +6,7 @@ import { MiDesignacion } from '../api/torneoApi';
 import { server } from '../mocks/server';
 import { accion } from '../notificaciones/formato';
 import { websocketService } from '../realtime/websocketService';
+import { esperarSuscripcionANotificaciones } from '../test/tiempoReal';
 import { renderRuta } from '../test/renderRuta';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:8080/api/v1';
@@ -92,6 +93,7 @@ describe('PICA-491: el árbitro llega a las objeciones en un click', () => {
     await waitFor(() => expect(escudo()).toHaveAccessibleName('Designaciones: 0 sin responder'));
 
     back.objeciones = 1;
+    await esperarSuscripcionANotificaciones();
     act(() => websocketService.mockEmitNotificacion(objetado()));
 
     expect(await screen.findByText('1 objeción por resolver')).toBeVisible();

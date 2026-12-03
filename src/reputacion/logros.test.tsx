@@ -134,11 +134,12 @@ describe('HU-804 (PICA-426): insignias y rifas ganadas en Mi perfil', () => {
   it('Mi perfil (/mi-perfil) muestra las secciones de insignias y rifas ganadas del usuario', async () => {
     await renderRuta('/mi-perfil');
 
-    expect(await screen.findByRole('region', { name: 'Insignias' })).toHaveTextContent(
-      'Todavía no obtuviste insignias.'
-    );
-    expect(await screen.findByRole('region', { name: 'Rifas ganadas' })).toHaveTextContent(
-      'Todavía no ganaste ninguna rifa.'
-    );
+    // las dos secciones aparecen con «Cargando...» y el contenido llega después
+    const insignias = await screen.findByRole('region', { name: 'Insignias' });
+    expect(
+      await within(insignias).findByText('Todavía no obtuviste insignias.')
+    ).toBeInTheDocument();
+    const rifas = await screen.findByRole('region', { name: 'Rifas ganadas' });
+    expect(await within(rifas).findByText('Todavía no ganaste ninguna rifa.')).toBeInTheDocument();
   });
 });
