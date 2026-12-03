@@ -12,6 +12,7 @@ import { fechaHora } from '../../shared/formato';
 import { mensajeDeError } from '../../shared/mensajesError';
 import { Button, Card, Field, Input, Modal, Select, Table } from '../../shared/ui';
 import { BuscadorFiltro, OpcionFiltro } from '../components/BuscadorFiltro';
+import { ACCIONES, ENTIDADES, entidad, quien } from '../etiquetasAuditoria';
 import './AuditoriaPage.css';
 
 /**
@@ -23,44 +24,14 @@ import './AuditoriaPage.css';
 
 const TAMANIO_PAGINA = 20;
 
-const ACCIONES: Record<AccionAuditoria, string> = {
-  LOGIN: 'Inicio de sesión',
-  LOGIN_FALLIDO: 'Inicio de sesión fallido',
-  LOGOUT: 'Cierre de sesión',
-  ALTA: 'Alta',
-  MODIFICACION: 'Modificación',
-  BAJA: 'Baja',
-  BLOQUEO: 'Bloqueo',
-  DESBLOQUEO: 'Desbloqueo',
-  PAGO: 'Pago',
-  LAUDO: 'Laudo',
-  SORTEO: 'Sorteo',
-  CIERRE_INSCRIPCION: 'Cierre de inscripción',
-  CIERRE_VENTA: 'Cierre de venta',
-  LIQUIDACION: 'Liquidación',
-  CANCELACION: 'Cancelación',
-  REINTEGRO: 'Reintegro',
-  SANCION: 'Sanción',
-  CALIFICACION: 'Calificación',
-};
-
-const ENTIDADES: Record<EntidadAuditoria, string> = {
-  TORNEO: 'Torneo',
-  PARTIDO: 'Partido',
-  RIFA: 'Rifa',
-  CUSTODIA: 'Custodia',
-  BILLETERA: 'Billetera',
-  CARGA_CRIPTO: 'Carga con cripto',
-  USUARIO: 'Usuario',
-  PARAMETRO: 'Parámetro',
-  ALERTA_FRAUDE: 'Alerta de fraude',
-};
-
 const buscarUsuarios = (q: string): Promise<OpcionFiltro[]> =>
   usuarioApi
     .getUsuarios({ q, size: 8 })
     .then((pagina) =>
-      pagina.content.map((u) => ({ id: u.id, texto: `${u.persona.nombreCompleto} (@${u.username})` }))
+      pagina.content.map((u) => ({
+        id: u.id,
+        texto: `${u.persona.nombreCompleto} (@${u.username})`,
+      }))
     );
 
 /** `2026-11-05` del input → las 00:00 de ese día en la hora del navegador; `diasDespues` corre el día. */
@@ -71,21 +42,13 @@ const inicioDelDia = (dia: string, diasDespues = 0): string | undefined => {
   return d.toISOString();
 };
 
-const entidad = (r: RegistroAuditoria): string =>
-  r.entidad ? `${ENTIDADES[r.entidad] ?? r.entidad} ${r.entidadId ?? ''}`.trim() : '-';
-
-/** Quién lo hizo. Un login con un usuario que no existe no tiene a quién: va lo que se escribió. */
-const quien = (r: RegistroAuditoria): string | null => {
-  if (r.username) return `@${r.username}`;
-  const identificador = r.detalle?.identificador;
-  if (r.accion === 'LOGIN_FALLIDO' && typeof identificador === 'string') return `${identificador} (no existe)`;
-  return null;
-};
-
 const resumen = (detalle: RegistroAuditoria['detalle']): string =>
   detalle
     ? Object.entries(detalle)
-        .map(([clave, valor]) => `${clave}: ${typeof valor === 'object' ? JSON.stringify(valor) : String(valor)}`)
+        .map(
+          ([clave, valor]) =>
+            `${clave}: ${typeof valor === 'object' ? JSON.stringify(valor) : String(valor)}`
+        )
         .join(' · ')
     : '-';
 
@@ -99,7 +62,9 @@ export const AuditoriaPage: React.FC = () => {
   const [tipoEntidad, setTipoEntidad] = useState<EntidadAuditoria | ''>(() =>
     entidadParam && entidadParam in ENTIDADES ? (entidadParam as EntidadAuditoria) : ''
   );
-  const [entidadId, setEntidadId] = useState(() => (entidadParam && entidadIdParam ? entidadIdParam : ''));
+  const [entidadId, setEntidadId] = useState(() =>
+    entidadParam && entidadIdParam ? entidadIdParam : ''
+  );
   const [usuario, setUsuario] = useState<OpcionFiltro | null>(() => {
     const idNum = usuarioParam ? Number(usuarioParam) : NaN;
     if (!Number.isInteger(idNum) || idNum <= 0) return null;
@@ -150,10 +115,12 @@ export const AuditoriaPage: React.FC = () => {
   }, [tipoEntidad, entidadId, usuario, accion, desde, hasta, pagina]);
 
   /** Cambiar un filtro vuelve a la primera página. */
-  const filtrar = <T,>(set: (valor: T) => void) => (valor: T) => {
-    set(valor);
-    setPagina(0);
-  };
+  const filtrar =
+    <T,>(set: (valor: T) => void) =>
+    (valor: T) => {
+      set(valor);
+      setPagina(0);
+    };
 
   const elegirEntidad = (tipo: EntidadAuditoria | '', id = '') => {
     setTipoEntidad(tipo);
@@ -201,7 +168,11 @@ export const AuditoriaPage: React.FC = () => {
           </Field>
           <Field
             label={tipoEntidad === 'PARAMETRO' ? 'Clave' : 'Id'}
-            hint={tipoEntidad === 'TORNEO' ? 'Trae también sus partidos, su rifa y sus pagos.' : undefined}
+            hint={
+              tipoEntidad === 'TORNEO'
+                ? 'Trae también sus partidos, su rifa y sus pagos.'
+                : undefined
+            }
           >
             <Select
               value={entidadId}
@@ -241,10 +212,20 @@ export const AuditoriaPage: React.FC = () => {
             </Select>
           </Field>
           <Field label="Desde">
-            <Input type="date" value={desde} max={hasta || undefined} onChange={(e) => filtrar(setDesde)(e.target.value)} />
+            <Input
+              type="date"
+              value={desde}
+              max={hasta || undefined}
+              onChange={(e) => filtrar(setDesde)(e.target.value)}
+            />
           </Field>
           <Field label="Hasta">
-            <Input type="date" value={hasta} min={desde || undefined} onChange={(e) => filtrar(setHasta)(e.target.value)} />
+            <Input
+              type="date"
+              value={hasta}
+              min={desde || undefined}
+              onChange={(e) => filtrar(setHasta)(e.target.value)}
+            />
           </Field>
         </div>
         {hayFiltros && (
@@ -333,7 +314,12 @@ export const AuditoriaPage: React.FC = () => {
               Mostrando {primero} a {ultimo} de {total} registros
             </span>
             <nav aria-label="Paginación" className="auditoria-paginas">
-              <Button size="sm" variant="secondary" disabled={pagina === 0} onClick={() => setPagina(pagina - 1)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                disabled={pagina === 0}
+                onClick={() => setPagina(pagina - 1)}
+              >
                 &laquo; Anterior
               </Button>
               <Button
@@ -366,7 +352,9 @@ export const AuditoriaPage: React.FC = () => {
             <dd>{abierto.ip ?? '-'}</dd>
           </dl>
           <h3 className="auditoria-titulo">Detalle</h3>
-          <pre className="auditoria-json">{abierto.detalle ? JSON.stringify(abierto.detalle, null, 2) : '-'}</pre>
+          <pre className="auditoria-json">
+            {abierto.detalle ? JSON.stringify(abierto.detalle, null, 2) : '-'}
+          </pre>
         </Modal>
       )}
     </div>
