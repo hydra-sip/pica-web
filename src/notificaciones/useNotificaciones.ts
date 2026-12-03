@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { EVENTO_NOTIFICACIONES_LEIDAS, Notificacion, notificacionApi } from '../api/notificacionApi';
+import { EVENTO_DESIGNACIONES_ACTUALIZADAS } from '../api/torneoApi';
 import { websocketService } from '../realtime/websocketService';
 
 /**
@@ -45,6 +46,10 @@ export const useNotificaciones = (usuarioId: number | string | undefined, pathna
     return websocketService.subscribeToNotificaciones((notificacion) => {
       setNoLeidas((cantidad) => cantidad + 1);
       setRecienLlegada(notificacion);
+      // una objeción nueva suma al contador de Designaciones del árbitro (PICA-491)
+      if (notificacion.tipo === 'RESULTADO_OBJETADO') {
+        window.dispatchEvent(new Event(EVENTO_DESIGNACIONES_ACTUALIZADAS));
+      }
     });
   }, [usuarioId]);
 

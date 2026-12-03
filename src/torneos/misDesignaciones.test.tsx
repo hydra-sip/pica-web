@@ -24,6 +24,7 @@ const designacion: MiDesignacion = {
   respondidoEn: null,
   motivoRechazo: null,
   honorario: null,
+  objecionesPendientes: 0,
 };
 
 /** Las designaciones del árbitro en el back; guarda lo que mandó al aceptar o rechazar. */
