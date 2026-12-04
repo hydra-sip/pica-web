@@ -10,7 +10,7 @@ RUN npm ci
 
 # Copiar código fuente y compilar bundle estático
 COPY . .
-# Relativa: en staging la web y la API salen del mismo dominio (Caddy reparte por ruta)
+# Relativa: sirve cuando la web y la API salen del mismo dominio, con un proxy que reparte por ruta
 ARG VITE_API_URL=/api/v1
 ENV VITE_API_URL=$VITE_API_URL
 RUN npm run build
