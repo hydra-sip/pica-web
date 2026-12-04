@@ -28,7 +28,7 @@ docker build -t pica-web .
 
 ### Ejecutar el contenedor:
 ```bash
-docker run -d -p 8080:80 --name pica-web-app pica-web
+docker run -d -p 8080:8080 --name pica-web-app pica-web
 ```
 
 Acceder a `http://localhost:8080`.
@@ -41,7 +41,7 @@ services:
   pica-web:
     build: .
     ports:
-      - "80:80"
+      - "80:8080"
     environment:
       - VITE_API_URL=http://pica-backend:3000/api
     depends_on:
