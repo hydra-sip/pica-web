@@ -10,6 +10,7 @@ import { PremiosForm } from '../components/PremiosForm';
 import { PublicarForm } from '../components/PublicarForm';
 import { ListaSellada } from '../components/ListaSellada';
 import { RecaudadoRifa } from '../components/RecaudadoRifa';
+import { DescargaVentasRifa } from '../components/DescargaVentasRifa';
 import { CustodiaDelEvento } from '../../billetera/components/CustodiaDelEvento';
 import { RepartoDeLaLiquidacion } from '../../billetera/components/RepartoDeLaLiquidacion';
 import { ResultadoSorteo } from '../components/ResultadoSorteo';
@@ -337,6 +338,7 @@ export const RifaFormPage: React.FC = () => {
           torneoNombre={rifa.torneoNombre}
           pctDestinadoTorneo={rifa.pctDestinadoTorneo}
           vendidos={`${rifa.numerosVendidos} de ${rifa.numeroHasta - rifa.numeroDesde + 1}`}
+          accion={rifa.numerosVendidos > 0 ? <DescargaVentasRifa rifaId={rifa.id} /> : undefined}
         />
       )}
       {/* HU-603: lo cobrado, en custodia hasta que vence el plazo de reclamo */}
