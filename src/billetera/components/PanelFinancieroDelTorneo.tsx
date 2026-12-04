@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { custodiaApi, FormatoLiquidacion, PanelFinanciero } from '../../api/custodiaApi';
+import { descargarArchivo } from '../../shared/descargarArchivo';
 import { fechaHora, pesos } from '../../shared/formato';
 import { mensajeDeError } from '../../shared/mensajesError';
 import { Badge, Button, Card } from '../../shared/ui';
@@ -38,12 +39,10 @@ export const PanelFinancieroDelTorneo: React.FC<PanelFinancieroDelTorneoProps> =
     setBajando(formato);
     setError(null);
     try {
-      const url = URL.createObjectURL(await custodiaApi.liquidacionFinal(torneoId, formato));
-      const enlace = document.createElement('a');
-      enlace.href = url;
-      enlace.download = `liquidacion-torneo-${torneoId}.${formato}`;
-      enlace.click();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      descargarArchivo(
+        await custodiaApi.liquidacionFinal(torneoId, formato),
+        `liquidacion-torneo-${torneoId}.${formato}`
+      );
     } catch (err) {
       setError(mensajeDeError(err, 'No se pudo descargar la liquidación.'));
     } finally {

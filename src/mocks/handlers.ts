@@ -4,6 +4,7 @@ import { crearAlertaFraudeHandlers } from './alertaFraudeHandlers';
 import { parametroHandlers } from './parametroHandlers';
 import { crearReclamoAdminHandlers } from './reclamoAdminHandlers';
 import { auditoriaHandlers } from './auditoriaHandlers';
+import { ventasRifaHandlers } from './ventasRifaHandlers';
 import { crearInscripcionesHandlers } from './inscripcionesHandlers';
 import { pronosticoHandlers } from './pronosticoHandlers';
 import { torneoHandlers } from './torneoHandlers';
@@ -38,6 +39,7 @@ const PERMISOS_SUPER_USUARIO = [
   'AUDITORIA_VER',
   'USUARIO_BLOQUEAR',
   'ALERTA_FRAUDE_REVISAR',
+  'RIFA_ADMINISTRAR',
 ];
 
 // El PARTICIPANTE puede inscribirse a torneos (seed del back); el organizador de los mocks no.
@@ -105,6 +107,7 @@ export const handlers = [
   ...crearNotificacionHandlers(() => mockCurrentUserState),
   // Libro de auditoría (HU-704)
   ...auditoriaHandlers,
+  ...ventasRifaHandlers,
   // Inscripción en dos pasos: el capitán es el usuario logueado de estos mocks. Va antes que los torneos
   // públicos: atiende los slugs de sus escenarios y deja pasar los que no conoce.
   ...crearInscripcionesHandlers(() => mockCurrentUserState),
@@ -331,6 +334,7 @@ export const handlers = [
           'USUARIO_VER',
           'USUARIO_BLOQUEAR',
           'ALERTA_FRAUDE_REVISAR',
+          'RIFA_ADMINISTRAR',
         ],
         datosCompletos: true,
       });

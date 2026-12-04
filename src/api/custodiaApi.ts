@@ -1,3 +1,4 @@
+import { FormatoArchivo } from '../shared/descargarArchivo';
 import { httpClient } from './httpClient';
 
 /** RETENIDA hasta que el evento termina; LIBERADA por la liquidación; REINTEGRADA si se canceló (HU-603). */
@@ -87,7 +88,7 @@ export interface PanelFinanciero {
   pagos: number;
 }
 
-export type FormatoLiquidacion = 'csv' | 'pdf';
+export type FormatoLiquidacion = FormatoArchivo;
 
 /** HU-608: un pago de inscripción en el libro de ingresos del torneo. */
 export interface IngresoInscripcion {
