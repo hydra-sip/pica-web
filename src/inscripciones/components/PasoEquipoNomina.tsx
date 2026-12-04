@@ -15,11 +15,13 @@ import {
   MENSAJES_PASO_1,
   MENSAJES_REPARTO,
   mensajeJugadorYaInscripto,
+  mensajeNominaPendiente,
 } from '../mensajesInscripcion';
 import { leerReparto, mismoReparto, partesIguales, textosDe } from '../reparto';
 import { Button, Card } from '../../shared/ui';
 import { useEquiposDelTorneo } from '../hooks/useEquiposDelTorneo';
 import { BuscadorJugadores } from './BuscadorJugadores';
+import { EstadoEnNomina, EstadoInvitado } from './EstadoEnNomina';
 import { CampoPct, TotalDelReparto } from './CamposDelReparto';
 import { EQUIPO_NUEVO, SelectorEquipo } from './SelectorEquipo';
 import { VolverAlTorneo } from './VolverAlTorneo';
@@ -46,6 +48,7 @@ const mensajeAlGuardar = (err: unknown, capitanId: number, porDefecto: string) =
   err instanceof ErrorDelReparto
     ? mensajeDeError(err.causa, 'No se pudo guardar el reparto.', MENSAJES_REPARTO)
     : (mensajeJugadorYaInscripto(err, capitanId) ??
+      mensajeNominaPendiente(err) ??
       mensajeDeError(err, porDefecto, MENSAJES_PASO_1));
 
 /**
@@ -55,6 +58,10 @@ const mensajeAlGuardar = (err: unknown, capitanId: number, porDefecto: string) =
  * En la de equipo, cada integrante tiene su % del premio (CR-05): arranca en partes iguales, vuelve a partes
  * iguales cuando cambia la nómina (como en el back) y, si el capitán lo cambió, se manda con `PUT /reparto`
  * después de guardar la nómina. Sin sumar 100 no se puede guardar.
+ *
+ * Los jugadores que suma el capitán quedan invitados: les llega la notificación al guardar y entran a la nómina
+ * recién cuando aceptan. Hasta que acepten todos el back no deja confirmar (NOMINA_PENDIENTE) y el borrador
+ * queda guardado. Cada uno muestra en qué está: invitado (todavía sin guardar), pendiente o aceptó.
  */
 export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, inscripcion }) => {
   const { user } = useAuth();
@@ -120,6 +127,10 @@ export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, insc
   const [borrador, setBorrador] = useState<InscripcionDetalle | null>(inscripcion ?? null);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const estadoDe = (id: number): EstadoInvitado => {
+    if (!borrador?.nomina?.some((j) => j.id === id)) return 'nuevo';
+    return borrador.pendientes?.includes(id) ? 'pendiente' : 'acepto';
+  };
 
   /** Crea el borrador o edita el que ya hay con el equipo y la nómina de la pantalla (la individual, solo lo crea). */
   const guardar = async (): Promise<InscripcionDetalle> => {
@@ -180,7 +191,8 @@ export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, insc
     try {
       await guardar();
       const estado: EstadoConAviso = {
-        aviso: 'Guardaste el borrador de tu inscripción: la retomás cuando vuelvas a inscribirte en este torneo.',
+        aviso:
+          'Guardaste el borrador de tu inscripción: la retomás cuando vuelvas a inscribirte en este torneo.',
       };
       navigate(`/torneos/${torneo.slug}`, { state: estado });
     } catch (err) {
@@ -256,6 +268,7 @@ export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, insc
                     </strong>
                     <small>@{j.username}</small>
                   </span>
+                  <EstadoEnNomina estado={estadoDe(j.id)} />
                   {campoPct(j.id, `${j.nombres} ${j.apellidos}`)}
                   <button
                     type="button"
@@ -274,6 +287,12 @@ export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, insc
                 : `${cantidad(total)} (mínimo ${minimo})`}
             </p>
             <TotalDelReparto escrito={reparto} />
+            {jugadores.length > 0 && (
+              <p className="inscripcion-ayuda">
+                Cada jugador que sumás recibe una invitación y entra a la nómina cuando acepta.
+                Hasta que acepten todos podés guardar el borrador, pero no continuar.
+              </p>
+            )}
           </section>
         </>
       )}
@@ -317,9 +336,7 @@ export const PasoEquipoNomina: React.FC<PasoEquipoNominaProps> = ({ torneo, insc
 
       <div className="inscripcion-acciones">
         <Button block disabled={!puedeContinuar} loading={ocupado} onClick={continuar}>
-          {gratis
-            ? 'Confirmar inscripción'
-            : `Continuar al pago (${pesos(torneo.totalAPagar)})`}
+          {gratis ? 'Confirmar inscripción' : `Continuar al pago (${pesos(torneo.totalAPagar)})`}
         </Button>
         <Button
           block

@@ -122,6 +122,8 @@ interface ReemplazoMock {
   entraId: number;
   reemplazadoEn: string;
   realizadoPorId: number;
+  /** El que entra todavía no aceptó: la nómina no cambió. */
+  pendiente?: boolean;
 }
 
 interface JugadorMock extends UsuarioPublico {
@@ -483,12 +485,26 @@ const resumen = (usuarioId: number, i: InscripcionMock) => ({
   rol: rolDe(usuarioId, i),
 });
 
-const detalle = (sesion: SesionMock, i: InscripcionMock): InscripcionDetalle => ({
-  ...resumen(sesion.usuario.id, i),
-  reglamentoAceptadoEn: i.reglamentoAceptadoEn,
-  nomina: i.nomina && i.nomina.map((id) => usuarioPublico(sesion, id)!),
-  reparto: i.reparto,
-});
+/** El reemplazo que el capitán le propuso a `usuarioId` en la inscripción y todavía no respondió. */
+const reemplazoPendiente = (inscripcionId: number, usuarioId: number) =>
+  estado.reemplazos.find(
+    (r) => r.inscripcionId === inscripcionId && r.entraId === usuarioId && r.pendiente
+  );
+
+// Las nóminas del mock nacen aceptadas: solo los reemplazos esperan que el que entra acepte.
+const detalle = (sesion: SesionMock, i: InscripcionMock): InscripcionDetalle => {
+  const pendiente = reemplazoPendiente(i.id, sesion.usuario.id);
+  return {
+    ...resumen(sesion.usuario.id, i),
+    reglamentoAceptadoEn: i.reglamentoAceptadoEn,
+    nomina: i.nomina && i.nomina.map((id) => usuarioPublico(sesion, id)!),
+    reparto: i.reparto,
+    pendientes: i.nomina ? [] : null,
+    invitacion: pendiente
+      ? { tipo: 'REEMPLAZO', sale: usuarioPublico(sesion, pendiente.saleId) }
+      : null,
+  };
+};
 
 const cambiar = (i: InscripcionMock, cambios: Partial<InscripcionMock>) => {
   Object.assign(i, cambios, { modificadoEn: ahora() });
@@ -762,15 +778,18 @@ export const crearInscripcionesHandlers = (sesion: () => SesionMock) => {
       if (!s) return sinSesion();
       const i = estado.inscripciones.find(
         (x) =>
-          x.id === idDe(params) && (x.duenioId === s.usuario.id || x.nomina?.includes(s.usuario.id))
+          x.id === idDe(params) &&
+          (x.duenioId === s.usuario.id ||
+            x.nomina?.includes(s.usuario.id) ||
+            Boolean(reemplazoPendiente(x.id, s.usuario.id)))
       );
       return i
         ? HttpResponse.json(detalle(s, i))
         : noEncontrado('INSCRIPCION_NO_ENCONTRADA', 'La inscripción no existe o no es tuya');
     }),
 
-    // El historial lo ven el capitán, los jugadores de la nómina y el organizador del torneo, del más
-    // viejo al más nuevo.
+    // El historial lo ven el capitán, los jugadores de la nómina, el organizador del torneo y a quien le propusieron
+    // un reemplazo, del más viejo al más nuevo.
     http.get(`${API_URL}/inscripciones/:id/reemplazos`, ({ request, params }) => {
       const s = conSesion(request);
       if (!s) return sinSesion();
@@ -779,6 +798,7 @@ export const crearInscripcionesHandlers = (sesion: () => SesionMock) => {
           x.id === idDe(params) &&
           (x.duenioId === s.usuario.id ||
             x.nomina?.includes(s.usuario.id) ||
+            Boolean(reemplazoPendiente(x.id, s.usuario.id)) ||
             buscarTorneo(x.torneoId)!.organizador.id === s.usuario.id)
       );
       if (!i)
@@ -792,6 +812,7 @@ export const crearInscripcionesHandlers = (sesion: () => SesionMock) => {
             entra: usuarioPublico(s, r.entraId),
             reemplazadoEn: r.reemplazadoEn,
             realizadoPor: usuarioPublico(s, r.realizadoPorId),
+            pendiente: Boolean(r.pendiente),
           }))
       );
     }),
@@ -849,21 +870,51 @@ export const crearInscripcionesHandlers = (sesion: () => SesionMock) => {
       if (buscarJugador(entra as number)?.inactivoAlGuardar) {
         return conflicto('USUARIO_NO_ACTIVO', 'El jugador que entra no está activo');
       }
-      // El que entra hereda el % del que sale (CR-05).
-      cambiar(i, {
-        nomina: i.nomina.map((id) => (id === sale ? (entra as number) : id)),
-        reparto:
-          i.reparto &&
-          i.reparto.map((r) => (r.usuarioId === sale ? { ...r, usuarioId: entra as number } : r)),
-      });
+      // Nadie entra sin aceptar: el reemplazo queda pendiente y la nómina no cambia. Uno nuevo para el mismo
+      // que sale o el mismo que entra descarta al pendiente anterior.
+      estado.reemplazos = estado.reemplazos.filter(
+        (r) =>
+          !(r.inscripcionId === i.id && r.pendiente && (r.saleId === sale || r.entraId === entra))
+      );
       estado.reemplazos.push({
         inscripcionId: i.id,
         saleId: sale as number,
         entraId: entra as number,
         reemplazadoEn: ahora(),
         realizadoPorId: s.usuario.id,
+        pendiente: true,
       });
       return HttpResponse.json(detalle(s, i));
+    }),
+
+    // El que entra acepta el reemplazo: recién ahí cambia la nómina y hereda el % del que sale (CR-05).
+    http.put(`${API_URL}/inscripciones/:id/invitacion`, ({ request, params }) => {
+      const s = conSesion(request);
+      if (!s) return sinSesion();
+      const i = estado.inscripciones.find((x) => x.id === idDe(params));
+      const r = i && reemplazoPendiente(i.id, s.usuario.id);
+      if (!i || !r || !i.nomina) {
+        return noEncontrado('INVITACION_NO_ENCONTRADA', 'No tenés una invitación pendiente');
+      }
+      cambiar(i, {
+        nomina: i.nomina.map((id) => (id === r.saleId ? r.entraId : id)),
+        reparto:
+          i.reparto &&
+          i.reparto.map((x) => (x.usuarioId === r.saleId ? { ...x, usuarioId: r.entraId } : x)),
+      });
+      r.pendiente = false;
+      r.reemplazadoEn = ahora();
+      return HttpResponse.json(detalle(s, i));
+    }),
+
+    // El que entra lo rechaza: el reemplazo se descarta y la nómina queda como estaba.
+    http.delete(`${API_URL}/inscripciones/:id/invitacion`, ({ request, params }) => {
+      const s = conSesion(request);
+      if (!s) return sinSesion();
+      const r = reemplazoPendiente(idDe(params), s.usuario.id);
+      if (!r) return noEncontrado('INVITACION_NO_ENCONTRADA', 'No tenés una invitación pendiente');
+      estado.reemplazos = estado.reemplazos.filter((x) => x !== r);
+      return new HttpResponse(null, { status: 204 });
     }),
 
     // Reparto del premio (CR-05): solo el capitán (de otro, 404), en BORRADOR, PENDIENTE_PAGO o CONFIRMADA

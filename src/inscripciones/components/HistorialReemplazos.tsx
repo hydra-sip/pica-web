@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Reemplazo, inscripcionApi } from '../../api/inscripcionApi';
 import { fechaHora } from '../../shared/formato';
+import { Badge } from '../../shared/ui';
 
 interface HistorialReemplazosProps {
   inscripcionId: number;
@@ -11,7 +12,8 @@ interface HistorialReemplazosProps {
 const nombre = (u: Reemplazo['sale']) => `${u.nombres} ${u.apellidos} (@${u.username})`;
 
 /**
- * Los reemplazos de la nómina, del más viejo al más nuevo como los devuelve el back. Se carga aparte de
+ * Los reemplazos de la nómina, del más viejo al más nuevo como los devuelve el back. Uno pendiente espera que el
+ * que entra acepte: todavía no cambió la nómina. Se carga aparte de
  * la inscripción: si falla, el aviso queda en esta sección y la nómina se sigue viendo.
  */
 export const HistorialReemplazos: React.FC<HistorialReemplazosProps> = ({
@@ -49,11 +51,20 @@ export const HistorialReemplazos: React.FC<HistorialReemplazosProps> = ({
         <ul className="historial-lista" aria-label="Historial de reemplazos">
           {reemplazos.map((r) => (
             <li key={`${r.reemplazadoEn}-${r.sale.id}`} className="historial-fila">
-              <span>
-                Salió {nombre(r.sale)}, entró {nombre(r.entra)}
-              </span>
+              {r.pendiente ? (
+                <span>
+                  Entra {nombre(r.entra)} en lugar de {nombre(r.sale)}{' '}
+                  <Badge tone="aviso">Pendiente</Badge>
+                </span>
+              ) : (
+                <span>
+                  Salió {nombre(r.sale)}, entró {nombre(r.entra)}
+                </span>
+              )}
               <small>
+                {r.pendiente ? 'Propuesto el ' : ''}
                 {fechaHora(r.reemplazadoEn)} · por @{r.realizadoPor.username}
+                {r.pendiente && ' · esperando que acepte'}
               </small>
             </li>
           ))}

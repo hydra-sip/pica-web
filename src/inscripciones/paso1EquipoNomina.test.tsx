@@ -365,6 +365,35 @@ describe('paso 1: equipo y nómina (alta)', () => {
     );
   });
 
+  it('con invitados sin aceptar no confirma, los nombra y el borrador queda guardado', async () => {
+    server.use(
+      http.put(`${API_URL}/inscripciones/:id/confirmar`, () =>
+        problema(409, 'NOMINA_PENDIENTE', 'Falta que acepten', {
+          pendientes: [
+            { id: 101, username: 'lucas_f99', nombres: 'Lucas', apellidos: 'Fernández' },
+          ],
+        })
+      )
+    );
+    const { user } = await renderRuta('/torneos/torneo-gratis/inscripcion'); // 3 a 4
+    await user.selectOptions(await screen.findByLabelText('Equipo'), 'Crear un equipo nuevo');
+    await user.type(screen.getByLabelText('Nombre del equipo nuevo'), 'Los Invitados');
+    for (const texto of ['lucas', 'mrossi']) await sumarJugador(user, texto);
+    expect(screen.getAllByText('Le avisamos al guardar')).toHaveLength(2);
+    expect(
+      screen.getByText(
+        /Cada jugador que sumás recibe una invitación y entra a la nómina cuando acepta/
+      )
+    ).toBeInTheDocument();
+    await user.click(screen.getByLabelText('Acepto el Reglamento y Código de Conducta'));
+
+    await user.click(screen.getByRole('button', { name: 'Confirmar inscripción' }));
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Falta que acepten la invitación: Lucas Fernández (@lucas_f99). Les avisamos; cuando acepten, vas a poder continuar. Tu borrador quedó guardado.'
+    );
+  });
+
   it('si falla la confirmación el borrador queda guardado, se muestra el error y reintentar no crea otro', async () => {
     server.use(
       http.put(`${API_URL}/inscripciones/:id/confirmar`, () =>

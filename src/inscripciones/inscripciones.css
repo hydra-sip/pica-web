@@ -547,3 +547,29 @@
 .aviso-nueva-fecha p {
   margin: 0.25rem 0 0;
 }
+
+/* El estado de la invitación de un jugador de la nómina: «Invitado», «Pendiente» o «Aceptó». */
+.nomina-estado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  flex-shrink: 0;
+  text-align: right;
+}
+
+.nomina-estado small {
+  font-size: var(--text-xs);
+  color: var(--color-text-secondary);
+}
+
+.invitacion-pendiente {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  border-color: var(--color-warning-border);
+}
+
+.invitacion-pendiente p {
+  margin: 0;
+}
