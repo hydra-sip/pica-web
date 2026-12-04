@@ -9,6 +9,7 @@ import { Card } from '../../shared/ui';
 import { AvisoInscripcionTerminada } from '../components/AvisoInscripcionTerminada';
 import { ComprobanteInscripcion } from '../../billetera/components/ComprobanteInscripcion';
 import { HistorialReemplazos } from '../components/HistorialReemplazos';
+import { InvitacionPendiente } from '../components/InvitacionPendiente';
 import { VolverAlTorneo } from '../components/VolverAlTorneo';
 import { NominaConfirmada } from '../components/NominaConfirmada';
 import { RepartoDelPremio } from '../components/RepartoDelPremio';
@@ -33,6 +34,9 @@ const esDelQueMira = (i: InscripcionDetalle): boolean =>
  *
  * El reparto del premio (CR-05) lo ven todos; el capitán lo cambia mientras la inscripción del torneo siga
  * abierta, aunque el cupo esté completo.
+ *
+ * A quien el capitán invitó (a la nómina de un borrador o a entrar por un reemplazo) le llega la notificación con
+ * el enlace acá: arriba de todo acepta o rechaza.
  */
 export const MiInscripcionPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -140,6 +144,13 @@ export const MiInscripcionPage: React.FC = () => {
           {motivoRecarga}
         </div>
       )}
+      <InvitacionPendiente
+        inscripcion={inscripcion}
+        onAceptada={(actualizada) => {
+          setInscripcion(actualizada);
+          setReemplazos((n) => n + 1);
+        }}
+      />
       <Card className="inscripcion-torneo">
         <strong>{inscripcion.torneo.nombre}</strong>
         <span>

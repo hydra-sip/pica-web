@@ -44,6 +44,17 @@ export interface InscripcionResumen {
   equipo?: EquipoInscripto | null;
   /** El del usuario de la sesión. */
   rol: RolEnInscripcion;
+  /** El capitán lo invitó a la nómina o le propuso un reemplazo y todavía no respondió. */
+  invitacionPendiente?: boolean;
+}
+
+/**
+ * Lo que el capitán le propuso al usuario de la sesión y todavía no respondió: entrar a la nómina del borrador
+ * (`NOMINA`) o entrar en lugar de `sale` en la inscripción confirmada (`REEMPLAZO`).
+ */
+export interface InvitacionInscripcion {
+  tipo: 'NOMINA' | 'REEMPLAZO';
+  sale?: UsuarioPublico | null;
 }
 
 /**
@@ -59,6 +70,10 @@ export interface InscripcionDetalle extends InscripcionResumen {
    * la de equipo que se liquida con todo al capitán (las de torneos que cerraron la inscripción antes del cambio).
    */
   reparto?: RepartoIntegrante[] | null;
+  /** Los ids de la nómina que todavía no aceptaron la invitación del capitán; vacía si están todos. */
+  pendientes?: number[] | null;
+  /** La invitación sin responder del usuario de la sesión, o null. */
+  invitacion?: InvitacionInscripcion | null;
 }
 
 /** Lo que le toca del premio del equipo a un integrante de la nómina: de 0 a 100, con hasta dos decimales. */
@@ -105,8 +120,11 @@ export interface ReemplazoPayload {
 export interface Reemplazo {
   sale: UsuarioPublico;
   entra: UsuarioPublico;
+  /** Cuándo aceptó el que entra; si está pendiente, cuándo se propuso. */
   reemplazadoEn: string;
   realizadoPor: UsuarioPublico;
+  /** El que entra todavía no aceptó: la nómina no cambió. */
+  pendiente?: boolean;
 }
 
 /** POST /inscripciones/{id}/rechazo-reprogramacion (CR-01-3): la inscripción quedó REINTEGRADA. */
@@ -184,6 +202,16 @@ export const inscripcionApi = {
    */
   rechazarReprogramacion: async (id: number): Promise<RechazoReprogramacion> => {
     return httpClient.post<RechazoReprogramacion>(`/inscripciones/${id}/rechazo-reprogramacion`);
+  },
+
+  /** El invitado acepta su lugar en la nómina del borrador o el reemplazo que le propuso el capitán. */
+  aceptarInvitacion: async (id: number): Promise<InscripcionDetalle> => {
+    return httpClient.put<InscripcionDetalle>(`/inscripciones/${id}/invitacion`);
+  },
+
+  /** El invitado rechaza: sale de la nómina del borrador, o el reemplazo se descarta. */
+  rechazarInvitacion: async (id: number): Promise<void> => {
+    await httpClient.delete<void>(`/inscripciones/${id}/invitacion`);
   },
 
   /** Historial de reemplazos, del más viejo al más nuevo. Lo ven el capitán, la nómina y el organizador. */

@@ -147,6 +147,27 @@ describe('Mis inscripciones (HU-209)', () => {
     );
   });
 
+  it('una invitación sin responder se marca y lleva a la inscripción para aceptar o rechazar', async () => {
+    conMias([
+      fila({
+        id: 6,
+        estado: 'BORRADOR',
+        rol: 'JUGADOR',
+        invitacionPendiente: true,
+        torneo: { id: 6, nombre: 'Copa D', slug: 'copa-d', estado: 'INSCRIPCION_ABIERTA' },
+      }),
+    ]);
+
+    await renderRuta(RUTA);
+
+    const copa = await screen.findByRole('listitem', { name: 'Copa D' });
+    expect(within(copa).getByText('Invitación pendiente')).toBeInTheDocument();
+    expect(within(copa).getByRole('link', { name: 'Responder la invitación' })).toHaveAttribute(
+      'href',
+      '/inscripciones/6'
+    );
+  });
+
   it('con sesión, la barra lateral lleva a Mis inscripciones y la barra de abajo del celular no cambia', async () => {
     conMias([]);
 

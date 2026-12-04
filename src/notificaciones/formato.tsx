@@ -1,6 +1,13 @@
 import React from 'react';
 import { Notificacion } from '../api/notificacionApi';
-import { IconoAlerta, IconoBilletera, IconoEscudoCheck, IconoReloj, IconoTrofeo } from '../shared/ui/Iconos';
+import {
+  IconoAlerta,
+  IconoBilletera,
+  IconoEscudoCheck,
+  IconoReloj,
+  IconoTrofeo,
+  IconoUsuarios,
+} from '../shared/ui/Iconos';
 
 /** "Hace 5 min", "Hace 3 horas", "Ayer"... como en el wireframe del centro de notificaciones. */
 export const hace = (fecha: string, ahora: Date = new Date()): string => {
@@ -27,6 +34,10 @@ export const accion = (notificacion: Notificacion): string => {
       return notificacion.enlace === '/billetera' ? 'Ver saldo en Billetera' : 'Ver la rifa';
     case 'RESULTADO_OBJETADO':
       return 'Resolver la objeción';
+    case 'INVITACION_NOMINA':
+      return 'Aceptar o rechazar';
+    case 'INVITACION_RESPONDIDA':
+      return 'Ver la inscripción';
   }
 };
 
@@ -39,8 +50,15 @@ export const IconoNotificacion: React.FC<{ notificacion: Notificacion }> = ({ no
     case 'CRUCE_INICIADO':
       return <IconoEscudoCheck size={16} />;
     case 'RECLAMO_RESUELTO':
-      return notificacion.enlace === '/billetera' ? <IconoBilletera size={16} /> : <IconoAlerta size={16} />;
+      return notificacion.enlace === '/billetera' ? (
+        <IconoBilletera size={16} />
+      ) : (
+        <IconoAlerta size={16} />
+      );
     case 'RESULTADO_OBJETADO':
       return <IconoAlerta size={16} />;
+    case 'INVITACION_NOMINA':
+    case 'INVITACION_RESPONDIDA':
+      return <IconoUsuarios size={16} />;
   }
 };

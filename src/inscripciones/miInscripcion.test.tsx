@@ -193,7 +193,7 @@ describe('reemplazar un jugador', () => {
     ).not.toBeInTheDocument();
   });
 
-  it('confirma quién sale y quién entra, y deja la nómina, el historial y un aviso actualizados', async () => {
+  it('confirma quién sale y quién entra: la nómina no cambia hasta que el que entra acepta', async () => {
     const { user } = await renderRuta(CON_REEMPLAZOS);
 
     await elegir(user, 'Joaquín Gómez', 'lucas', 'Lucas Fernández');
@@ -201,10 +201,12 @@ describe('reemplazar un jugador', () => {
     await user.click(screen.getByRole('button', { name: 'Confirmar reemplazo' }));
 
     expect(
-      await screen.findByText('Listo: entró Lucas Fernández en lugar de Joaquín Gómez.')
+      await screen.findByText(
+        'Le avisamos a Lucas Fernández: entra en lugar de Joaquín Gómez cuando acepte el reemplazo.'
+      )
     ).toBeInTheDocument();
-    expect(nomina().getByText(/Lucas Fernández/)).toBeInTheDocument();
-    expect(nomina().queryByText(/Joaquín Gómez/)).not.toBeInTheDocument();
+    expect(nomina().getByText(/Joaquín Gómez/)).toBeInTheDocument();
+    expect(nomina().queryByText(/Lucas Fernández/)).not.toBeInTheDocument();
     expect(screen.queryByRole('searchbox', { name: 'Buscar jugador' })).not.toBeInTheDocument();
     await waitFor(() =>
       expect(
@@ -217,8 +219,9 @@ describe('reemplazar un jugador', () => {
       .getAllByRole('listitem')
       .at(-1);
     expect(ultimo).toHaveTextContent(
-      'Salió Joaquín Gómez (@joaco_g), entró Lucas Fernández (@lucas_f99)'
+      'Entra Lucas Fernández (@lucas_f99) en lugar de Joaquín Gómez (@joaco_g) Pendiente'
     );
+    expect(ultimo).toHaveTextContent('esperando que acepte');
   });
 
   it('si el que entra ya figura en otra inscripción del torneo, lo nombra (CE4-4)', async () => {

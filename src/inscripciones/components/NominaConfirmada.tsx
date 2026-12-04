@@ -5,6 +5,7 @@ import { codigoDeError, mensajeDeError } from '../../shared/mensajesError';
 import { Button } from '../../shared/ui';
 import { MENSAJES_REEMPLAZO, mensajeJugadorYaInscripto } from '../mensajesInscripcion';
 import { BuscadorJugadores } from './BuscadorJugadores';
+import { EstadoEnNomina } from './EstadoEnNomina';
 
 interface NominaConfirmadaProps {
   inscripcion: InscripcionDetalle;
@@ -28,7 +29,11 @@ const nombre = (j: UsuarioPublico) => `${j.nombres} ${j.apellidos}`;
 /**
  * La nómina de una inscripción confirmada, con un reemplazo por jugador menos el capitán. El reemplazo
  * se abre debajo de la fila del que sale: se busca y se elige al que entra, y se confirma antes de
- * mandarlo, porque no se deshace y queda en el historial. Hay uno solo abierto a la vez.
+ * mandarlo. El que entra recibe la invitación y el cambio se hace cuando acepta: hasta entonces la nómina
+ * no cambia y el reemplazo figura pendiente en el historial. Hay uno solo abierto a la vez.
+ *
+ * Un jugador que ve el borrador de otro equipo también la ve acá, en solo lectura: los que todavía no
+ * aceptaron la invitación van marcados.
  */
 export const NominaConfirmada: React.FC<NominaConfirmadaProps> = ({
   inscripcion,
@@ -48,6 +53,7 @@ export const NominaConfirmada: React.FC<NominaConfirmadaProps> = ({
     (a, b) => Number(b.id === capitanId) - Number(a.id === capitanId)
   );
   const enNomina = new Set(nomina.map((j) => j.id));
+  const pendientes = new Set(inscripcion.pendientes ?? []);
 
   const abrir = (jugador: UsuarioPublico) => {
     setSale(jugador);
@@ -72,7 +78,9 @@ export const NominaConfirmada: React.FC<NominaConfirmadaProps> = ({
         entraUsuarioId: entra.id,
       });
       onReemplazada(actualizada);
-      setAviso(`Listo: entró ${nombre(entra)} en lugar de ${nombre(sale)}.`);
+      setAviso(
+        `Le avisamos a ${nombre(entra)}: entra en lugar de ${nombre(sale)} cuando acepte el reemplazo.`
+      );
       cerrar();
     } catch (err) {
       const codigo = codigoDeError(err);
@@ -125,6 +133,7 @@ export const NominaConfirmada: React.FC<NominaConfirmadaProps> = ({
                   </strong>
                   <small>@{j.username}</small>
                 </span>
+                {pendientes.has(j.id) && <EstadoEnNomina estado="pendiente" />}
                 {puedeReemplazar && !esCapitan && !abierto && (
                   <Button
                     size="sm"

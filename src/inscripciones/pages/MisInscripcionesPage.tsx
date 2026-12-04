@@ -1,6 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { inscripcionApi, InscripcionResumen, RechazoReprogramacion } from '../../api/inscripcionApi';
+import {
+  inscripcionApi,
+  InscripcionResumen,
+  RechazoReprogramacion,
+} from '../../api/inscripcionApi';
 import { ReprogramacionDetalle, torneoApi } from '../../api/torneoApi';
 import { pesos } from '../../shared/formato';
 import { mensajeDeError } from '../../shared/mensajesError';
@@ -16,6 +20,9 @@ const TAMANIO = 100;
 
 /** Lo que queda por hacer con la inscripción, a donde lo lleva también la entrada; las demás no tienen acción. */
 const accionDe = (i: InscripcionResumen): { texto: string; ruta: string } | null => {
+  // una invitación del capitán se responde en la inscripción, esté en borrador o confirmada
+  if (i.invitacionPendiente)
+    return { texto: 'Responder la invitación', ruta: `/inscripciones/${i.id}` };
   switch (i.estado) {
     case 'BORRADOR':
       return { texto: 'Seguir la inscripción', ruta: `/inscripciones/${i.id}/nomina` };
@@ -30,7 +37,7 @@ const accionDe = (i: InscripcionResumen): { texto: string; ruta: string } | null
 
 /**
  * Mis inscripciones (HU-209): los torneos en los que estoy inscripto, también los de equipos ajenos en cuya
- * nómina figuro. Las canceladas no se muestran: no sirven para seguir un torneo. Si un torneo cambió de fecha y todavía
+ * nómina figuro, y las invitaciones de un capitán que todavía no respondí. Las canceladas no se muestran: no sirven para seguir un torneo. Si un torneo cambió de fecha y todavía
  * se puede bajar, el aviso con la nueva fecha (CR-01-6).
  */
 export const MisInscripcionesPage: React.FC = () => {
@@ -55,7 +62,9 @@ export const MisInscripcionesPage: React.FC = () => {
   }, []);
 
   const torneosConfirmados = [
-    ...new Set((inscripciones ?? []).filter((i) => i.estado === 'CONFIRMADA').map((i) => i.torneoId)),
+    ...new Set(
+      (inscripciones ?? []).filter((i) => i.estado === 'CONFIRMADA').map((i) => i.torneoId)
+    ),
   ].join(',');
   useEffect(() => {
     if (!torneosConfirmados) return;
@@ -100,7 +109,8 @@ export const MisInscripcionesPage: React.FC = () => {
         <div role="status" className="alerta alerta-exito">
           <span>
             Te bajaste de {bajada.torneo}
-            {bajada.reintegrado > 0 && `: volvieron ${pesos(bajada.reintegrado)} a tu billetera`}.{' '}
+            {bajada.reintegrado > 0 &&
+              `: volvieron ${pesos(bajada.reintegrado)} a tu billetera`}.{' '}
             <Link to="/billetera">Ver en Mi billetera</Link>
           </span>
         </div>
@@ -137,6 +147,7 @@ export const MisInscripcionesPage: React.FC = () => {
                     <Badge tone={ESTADO_INSCRIPCION[i.estado].tono}>
                       {ESTADO_INSCRIPCION[i.estado].texto}
                     </Badge>
+                    {i.invitacionPendiente && <Badge tone="aviso">Invitación pendiente</Badge>}
                   </p>
                   {nuevasFechas[i.torneoId] && (
                     <AvisoNuevaFecha
