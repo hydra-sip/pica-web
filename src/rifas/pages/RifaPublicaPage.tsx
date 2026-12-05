@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   CompraRifa,
@@ -10,6 +10,7 @@ import {
 } from '../../api/rifaApi';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { useRifaRealtime } from '../../realtime/useRifaRealtime';
+import { RifaWebSocketMessage } from '../../realtime/websocketService';
 import { codigoDeError, mensajeDeError } from '../../shared/mensajesError';
 import { fechaHora, pesos } from '../../shared/formato';
 import { Badge, BadgeTone, Button, Card } from '../../shared/ui';
@@ -54,7 +55,8 @@ const numerosDelError = (err: unknown): number[] =>
 /**
  * GET /rifas/publicas/{id} y su grilla (PICA-221): la rifa como la ve quien compra, sin login. Con la venta abierta
  * se eligen números y se compran en dos pasos (PICA-223): "Comprar" los reserva y abre el pago, y "Pagar con saldo"
- * los paga con la billetera (HU-603). Las ventas de otros llegan por el tiempo real y la grilla se actualiza sola.
+ * los paga con la billetera (HU-603). Las ventas y las reservas de otros llegan por el tiempo real y la grilla se
+ * actualiza sola; si otro toma un número elegido, sale de la selección con un aviso (PICA-553).
  */
 export const RifaPublicaPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -107,9 +109,47 @@ export const RifaPublicaPage: React.FC = () => {
     };
   }, [rifaId]);
 
+  // Lo que la grilla en vivo tiene que saber sin volver a crearse: con una compra propia en curso, sus números
+  // aparecen ocupados y no los tomó otro
+  const seleccionRef = useRef(seleccion);
+  seleccionRef.current = seleccion;
+  const compraEnCursoRef = useRef(false);
+  compraEnCursoRef.current = reservando || reserva !== null;
+  const cancelandoRef = useRef(false);
+
+  /** Otro reservó, canceló o compró: se vuelve a pedir la grilla y se sacan de la selección los que tomó. */
+  const alCambiarEnVivo = useCallback(
+    (data?: RifaWebSocketMessage) => {
+      const conCompraPropia = () => compraEnCursoRef.current || cancelandoRef.current;
+      const alEmpezar = conCompraPropia();
+      rifaPublicaApi
+        .numerosOcupados(rifaId)
+        .then((nuevos) => {
+          setOcupados(nuevos);
+          if (alEmpezar || conCompraPropia()) return;
+          const tomados = new Set(nuevos.map((n) => n.numero));
+          const quitados = [...seleccionRef.current]
+            .filter((n) => tomados.has(n))
+            .sort((a, b) => a - b);
+          if (quitados.length === 0) return;
+          setSeleccion((prev) => new Set([...prev].filter((n) => !tomados.has(n))));
+          setAviso(avisoDeNumerosTomados(quitados));
+        })
+        .catch(() => undefined);
+      // una reserva no cambia la rifa (el monto acumulado): solo la grilla
+      if (data?.tipo !== 'NUMEROS_RESERVADOS' && data?.tipo !== 'RESERVA_CANCELADA') {
+        rifaPublicaApi
+          .obtener(rifaId)
+          .then(setRifa)
+          .catch(() => undefined);
+      }
+    },
+    [rifaId]
+  );
+
   useRifaRealtime(rifa ? rifa.id : null, {
-    onActualizar: recargarNumeros,
-    onReconnect: recargarNumeros,
+    onActualizar: alCambiarEnVivo,
+    onReconnect: alCambiarEnVivo,
   });
 
   const alternar = (numero: number) => {
@@ -182,11 +222,14 @@ export const RifaPublicaPage: React.FC = () => {
   };
 
   const cancelar = async () => {
+    cancelandoRef.current = true;
     setReserva(null);
     try {
       await ventaRifaApi.cancelarReserva(rifaId);
     } catch {
       // Si no se pudo cancelar, la reserva vence sola
+    } finally {
+      cancelandoRef.current = false;
     }
     recargarNumeros();
   };
@@ -307,7 +350,8 @@ export const RifaPublicaPage: React.FC = () => {
           </div>
         </dl>
         <div className="alerta alerta-aviso" role="note" style={{ marginTop: 'var(--space-3)' }}>
-          Cada participante puede ganar un solo premio por rifa, sin importar cuántos números compre.
+          Cada participante puede ganar un solo premio por rifa, sin importar cuántos números
+          compre.
         </div>
       </Card>
 
