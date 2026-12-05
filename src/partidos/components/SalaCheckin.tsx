@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckinPartido, LadoCheckin, partidoApi } from '../../api/partidoApi';
+import { EstadoPartido } from '../../api/torneoApi';
 import { fechaHora } from '../../shared/formato';
 import { mensajeDeError } from '../../shared/mensajesError';
 import { Badge, Button, Card } from '../../shared/ui';
@@ -32,27 +33,44 @@ const FilaLado: React.FC<{ lado: LadoCheckin | null }> = ({ lado }) => (
  * La sala de check-in del partido (HU-308): la ventana con su cuenta regresiva y si cada lado confirmó su presencia.
  * El capitán confirma la de su lado mientras está abierta. Sin ventana (el torneo no la configuró o el partido no
  * tiene fecha) no muestra nada. El back acepta un par de minutos de tolerancia en cada extremo; acá la ventana se
- * muestra sin ella.
+ * muestra sin ella. Se vuelve a pedir cuando cambia el estado del partido: así se ve el check-in del rival, que llega
+ * por tiempo real (PICA-551).
  */
-export const SalaCheckin: React.FC<{ partidoId: number; onConfirmado: () => void }> = ({
-  partidoId,
-  onConfirmado,
-}) => {
+export const SalaCheckin: React.FC<{
+  partidoId: number;
+  /** El del partido: el check-in de cada lado lo cambia (CHECK_IN con el primero, EN_JUEGO con los dos). */
+  estado: EstadoPartido;
+  onConfirmado: () => void;
+  /** Si el partido tiene ventana de check-in: con ventana, el resultado se carga recién con los dos presentes. */
+  onVentana?: (conVentana: boolean) => void;
+}> = ({ partidoId, estado, onConfirmado, onVentana }) => {
   const [checkin, setCheckin] = useState<CheckinPartido | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [enviando, setEnviando] = useState(false);
   const ahora = useAhora();
 
+  const onVentanaRef = useRef(onVentana);
+  onVentanaRef.current = onVentana;
+
   useEffect(() => {
     let vigente = true;
     partidoApi
       .checkin(partidoId)
-      .then((c) => vigente && setCheckin(c))
-      .catch(() => vigente && setCheckin(null));
+      .then((c) => {
+        if (!vigente) return;
+        setCheckin(c);
+        onVentanaRef.current?.(Boolean(c.ventana));
+      })
+      .catch(() => {
+        if (!vigente) return;
+        setCheckin(null);
+        // sin saberlo, se deja cargar: el back igual lo frena con CHECKIN_PENDIENTE
+        onVentanaRef.current?.(false);
+      });
     return () => {
       vigente = false;
     };
-  }, [partidoId]);
+  }, [partidoId, estado]);
 
   if (!checkin?.ventana) return null;
 
