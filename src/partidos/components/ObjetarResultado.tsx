@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { PartidoDetalle, partidoApi } from '../../api/partidoApi';
+import { PartidoDetalle, ResultadoPayload, partidoApi } from '../../api/partidoApi';
 import { erroresPorCampo, mensajeDeError } from '../../shared/mensajesError';
 import { Button, Field, Textarea } from '../../shared/ui';
 import {
@@ -14,6 +14,14 @@ import { CamposMarcador } from './CamposMarcador';
 const MAXIMO_MOTIVO = 1000;
 const SIN_EVIDENCIA =
   'Adjuntá al menos una foto o video en Evidencia: sin eso no se puede objetar.';
+const MISMO_RESULTADO = 'Es el mismo resultado que cargó el rival: si coincide, aceptalo.';
+
+/** Si lo propuesto es lo que ya está cargado, penales incluidos (PICA-551). */
+const esElCargado = (partido: PartidoDetalle, propuesto: ResultadoPayload) =>
+  propuesto.puntajeLocal === partido.local?.puntaje &&
+  propuesto.puntajeVisitante === partido.visitante?.puntaje &&
+  (propuesto.penalesLocal ?? null) === (partido.local?.penales ?? null) &&
+  (propuesto.penalesVisitante ?? null) === (partido.visitante?.penales ?? null);
 
 interface ObjetarResultadoProps {
   partido: PartidoDetalle;
@@ -40,11 +48,14 @@ export const ObjetarResultado: React.FC<ObjetarResultadoProps> = ({
   const objetar = async (e: React.FormEvent) => {
     e.preventDefault();
     const faltan = erroresDelMarcador(marcador, reglaDelPartido(partido));
+    const mismo =
+      Object.keys(faltan).length === 0 &&
+      esElCargado(partido, payloadDelMarcador(marcador, reglaDelPartido(partido)));
     if (motivo.trim() === '') faltan.motivo = 'Contá por qué no coincide.';
     if (!conEvidencia) faltan.evidencia = SIN_EVIDENCIA;
-    setErrores(faltan);
-    setError(null);
-    if (Object.keys(faltan).length > 0) return;
+    setErrores(mismo ? {} : faltan);
+    setError(mismo ? MISMO_RESULTADO : null);
+    if (mismo || Object.keys(faltan).length > 0) return;
 
     setEnviando(true);
     try {

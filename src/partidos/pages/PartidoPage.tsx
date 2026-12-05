@@ -106,6 +106,8 @@ export const PartidoPage: React.FC = () => {
   const [mensaje, setMensaje] = useState<{ tipo: 'exito' | 'error'; texto: string } | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [soyOrganizador, setSoyOrganizador] = useState(false);
+  // si el partido tiene ventana de check-in; null hasta que responde la sala
+  const [conVentana, setConVentana] = useState<boolean | null>(null);
   const paraProgramar = partido !== null && sinFechaParaJugar(partido);
   const torneoId = partido?.torneoId;
   const restante = useCuentaRegresiva(
@@ -181,7 +183,12 @@ export const PartidoPage: React.FC = () => {
   }
 
   const conRivales = Boolean(partido.local && partido.visitante);
-  const puedeCargar = Boolean(partido.miLado) && conRivales && EN_JUEGO.includes(partido.estado);
+  // con ventana de check-in, el resultado se carga recién con los dos presentes (PICA-551)
+  const faltaCheckin = conVentana !== false && partido.estado !== 'EN_JUEGO';
+  const puedeCargar =
+    Boolean(partido.miLado) && conRivales && EN_JUEGO.includes(partido.estado) && !faltaCheckin;
+  const esperandoCheckin =
+    Boolean(partido.miLado) && conRivales && EN_JUEGO.includes(partido.estado) && faltaCheckin;
   const puedeAceptar =
     partido.estado === 'RESULTADO_CARGADO' &&
     Boolean(partido.miLado) &&
@@ -300,8 +307,10 @@ export const PartidoPage: React.FC = () => {
           // reprogramado, el partido queda sin fecha y la sala se vuelve a pedir
           key={partido.fechaProgramada ?? 'sin-fecha'}
           partidoId={partido.id}
+          estado={partido.estado}
           // el check-in cambia el estado del partido: CHECK_IN con el primero, EN_JUEGO con los dos
           onConfirmado={() => void partidoApi.obtener(partido.id).then(setPartido)}
+          onVentana={setConVentana}
         />
       )}
 
@@ -339,6 +348,12 @@ export const PartidoPage: React.FC = () => {
                 {partido.visitante?.nombre ?? (partido.bye ? 'BYE' : 'A definir')}
               </span>
             </div>
+
+            {esperandoCheckin && conVentana && (
+              <p className="partido-ayuda" role="status">
+                Cuando los dos confirmen la presencia en el check-in, acá cargás el resultado.
+              </p>
+            )}
 
             {puedeAceptar && (
               <div className="partido-rival">
