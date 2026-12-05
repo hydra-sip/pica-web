@@ -22,6 +22,8 @@ export const MENSAJES_PASO_1: Record<string, string> = {
     'Tu cuenta, o la de un jugador de la nómina, tiene un bloqueo vigente. Si creés que es un error, escribile a un administrador.',
   INSCRIPCION_NO_PERMITIDA_EN_TORNEO:
     'Sos el organizador o árbitro de este torneo: no podés inscribirte. Lo gestionás desde la consola.',
+  NOMINA_PENDIENTE:
+    'Falta que los jugadores invitados acepten. Les avisamos: cuando acepten todos, vas a poder continuar.',
 };
 
 /** Los de "Mi inscripción", además de los de toda la inscripción. */
@@ -40,6 +42,28 @@ export const MENSAJES_REEMPLAZO: Record<string, string> = {
   INSCRIPCION_NO_PERMITIDA_EN_TORNEO:
     'El organizador y los árbitros del torneo no pueden jugar en él.',
   INSCRIPCION_NO_EDITABLE: 'Esta inscripción ya no está confirmada.',
+};
+
+/** Los de aceptar o rechazar una invitación a la nómina o a un reemplazo. */
+export const MENSAJES_INVITACION: Record<string, string> = {
+  ...MENSAJES_REEMPLAZO,
+  INVITACION_NO_ENCONTRADA: 'Esta invitación ya no está: la respondiste o el capitán la cambió.',
+  INSCRIPCION_NO_EDITABLE: 'La inscripción cambió y la invitación ya no se puede responder.',
+  USUARIO_BLOQUEADO: 'Tu cuenta tiene un bloqueo vigente: no podés sumarte a un equipo.',
+  INSCRIPCION_NO_PERMITIDA_EN_TORNEO: 'Sos organizador o árbitro de este torneo: no podés jugarlo.',
+  JUGADOR_YA_INSCRIPTO: 'Ya figurás en otra inscripción de este torneo.',
+};
+
+/**
+ * El 409 NOMINA_PENDIENTE dice quiénes no aceptaron todavía: los nombra. Sin `pendientes` devuelve undefined y queda
+ * el texto general.
+ */
+export const mensajeNominaPendiente = (err: unknown): string | undefined => {
+  const problema = (err as { problemDetail?: ProblemDetail } | null)?.problemDetail;
+  const pendientes = problema?.codigo === 'NOMINA_PENDIENTE' ? problema.pendientes : undefined;
+  if (!pendientes || pendientes.length === 0) return undefined;
+  const quienes = pendientes.map((j) => `${j.nombres} ${j.apellidos} (@${j.username})`).join(', ');
+  return `Falta que acepten la invitación: ${quienes}. Les avisamos; cuando acepten, vas a poder continuar.`;
 };
 
 /** Los del reparto del premio (CR-05), en el paso 1 y en "Mi inscripción". */

@@ -42,7 +42,7 @@ export interface ItemNavegacion {
 /** Los grupos de la sidebar, en orden. La barra de abajo del celular no los usa: sigue el orden de NAVEGACION. */
 export const GRUPOS: Record<Seccion, string[]> = {
   sitio: ['Descubrir', 'Mi actividad', 'Gestión', 'Cuenta'],
-  admin: ['Usuarios', 'Revisión', 'Sistema'],
+  admin: ['Usuarios', 'Revisión', 'Rifas', 'Sistema'],
 };
 
 /** Los ítems visibles, juntos por grupo y en el orden de GRUPOS; los grupos que quedan vacíos no aparecen. */
@@ -65,6 +65,8 @@ export const PERMISOS_BACKOFFICE = [
   'AUDITORIA_VER',
   // HU-705: panel de alertas de fraude
   'ALERTA_FRAUDE_REVISAR',
+  // las ventas de rifas
+  'RIFA_ADMINISTRAR',
 ];
 
 /**
@@ -207,6 +209,13 @@ export const NAVEGACION: Record<Seccion, ItemNavegacion[]> = {
       texto: 'Reclamos',
       icono: <IconoAlerta />,
       permisos: ['RECLAMO_RESOLVER'],
+    },
+    {
+      ruta: '/admin/rifas/ventas',
+      grupo: 'Rifas',
+      texto: 'Ventas de rifas',
+      icono: <IconoRifas />,
+      permisos: ['RIFA_ADMINISTRAR'],
     },
     {
       ruta: '/admin/alertas',

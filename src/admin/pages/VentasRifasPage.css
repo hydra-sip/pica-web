@@ -1,0 +1,69 @@
+/* Ventas de rifas en el backoffice */
+.ventas-rifas-page {
+  display: grid;
+  gap: var(--space-5);
+}
+
+.ventas-rifas-encabezado {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.ventas-rifas-subtitulo,
+.ventas-rifas-vacia,
+.ventas-rifas-secundaria,
+.ventas-rifas-paginacion {
+  color: var(--color-text-secondary);
+}
+
+.ventas-rifas-subtitulo {
+  margin: var(--space-1) 0 0;
+}
+
+.ventas-rifas-descargas {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.ventas-rifas-filtros {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+}
+
+.ventas-rifas-limpiar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: var(--space-3);
+}
+
+.ventas-rifas-fecha {
+  white-space: nowrap;
+}
+
+.ventas-rifas-principal,
+.ventas-rifas-secundaria {
+  display: block;
+}
+
+.ventas-rifas-secundaria {
+  font-size: var(--text-sm);
+}
+
+.ventas-rifas-paginacion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--text-sm);
+}
+
+.ventas-rifas-paginas {
+  display: flex;
+  gap: var(--space-2);
+}

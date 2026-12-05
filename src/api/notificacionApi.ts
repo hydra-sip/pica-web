@@ -3,14 +3,18 @@ import { PageResponse } from './usuarioApi';
 
 /**
  * Los eventos de HU-808 que le llegan a un usuario. RESULTADO_OBJETADO (PICA-491): al organizador y a los árbitros
- * que pueden resolverla, con el enlace a las objeciones del torneo.
+ * que pueden resolverla, con el enlace a las objeciones del torneo. INVITACION_NOMINA: al jugador que un capitán
+ * sumó a la nómina o propuso en un reemplazo; INVITACION_RESPONDIDA: al capitán, con la respuesta. Las dos enlazan a
+ * la inscripción.
  */
 export type TipoNotificacion =
   | 'RIVAL_ASIGNADO'
   | 'CHECKIN_ABIERTO'
   | 'CRUCE_INICIADO'
   | 'RECLAMO_RESUELTO'
-  | 'RESULTADO_OBJETADO';
+  | 'RESULTADO_OBJETADO'
+  | 'INVITACION_NOMINA'
+  | 'INVITACION_RESPONDIDA';
 
 /** GET /me/notificaciones y lo que llega por WebSocket a /user/queue/notificaciones (HU-808). */
 export interface Notificacion {
@@ -31,7 +35,11 @@ export const EVENTO_NOTIFICACIONES_LEIDAS = 'pica:notificaciones-leidas';
 
 export const notificacionApi = {
   /** De la más nueva a la más vieja. Sin {@code leida}, todas; con false, las que faltan leer; con true, las leídas. */
-  listar: async (leida: boolean | undefined, page = 0, size = 20): Promise<PageResponse<Notificacion>> => {
+  listar: async (
+    leida: boolean | undefined,
+    page = 0,
+    size = 20
+  ): Promise<PageResponse<Notificacion>> => {
     const params = new URLSearchParams({ page: String(page), size: String(size) });
     if (leida !== undefined) params.set('leida', String(leida));
     return httpClient.get<PageResponse<Notificacion>>(`/me/notificaciones?${params.toString()}`);

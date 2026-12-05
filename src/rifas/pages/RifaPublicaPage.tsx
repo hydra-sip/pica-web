@@ -306,6 +306,9 @@ export const RifaPublicaPage: React.FC = () => {
             </dd>
           </div>
         </dl>
+        <div className="alerta alerta-aviso" role="note" style={{ marginTop: 'var(--space-3)' }}>
+          Cada participante puede ganar un solo premio por rifa, sin importar cuántos números compre.
+        </div>
       </Card>
 
       <Card>

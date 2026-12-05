@@ -2,7 +2,7 @@ import { defineConfig, devices } from '@playwright/test';
 
 /**
  * E2E contra el sistema levantado (PICA-437): el back de e2e/docker-compose.yml y el front con `vite preview`.
- * E2E_BASE_URL y E2E_API_URL apuntan a otro lado (por ejemplo, staging) sin tocar nada más.
+ * E2E_BASE_URL y E2E_API_URL apuntan a otro lado sin tocar nada más.
  */
 const CI = !!process.env.CI;
 const BASE_URL = process.env.E2E_BASE_URL ?? 'http://localhost:4173';
